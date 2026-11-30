@@ -118,6 +118,7 @@ async function _submitToSupabase(code) {
   const cancerType  = document.getElementById('cancer-type')?.value  || 'Breast cancer'
   const oncoEmail   = document.getElementById('onco-email')?.value   || ''
   const coordEmail  = document.getElementById('coord-email')?.value  || ''
+  const carePhone   = (document.getElementById('care-phone')?.value || '').trim()
 
   const { data: patient, error } = await supabaseClient
     .from('patients')
@@ -132,6 +133,8 @@ async function _submitToSupabase(code) {
       invite_code:       code,
       oncologist_email:  oncoEmail || null,
       coordinator_email: coordEmail || null,
+      // Only sent when filled in, so onboarding keeps working until migration 005 is applied.
+      ...(carePhone ? { care_team_phone: carePhone } : {}),
       patient_phone:     phoneRaw ? `+971${phoneRaw.replace(/\D/g, '')}` : null,
       patient_email:     patientEmail || null,
     })

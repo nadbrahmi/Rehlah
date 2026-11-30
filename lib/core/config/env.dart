@@ -7,4 +7,14 @@ class Env {
 
   static bool get hasSupabase =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+
+  /// Show "What to expect today" packs that are still DRAFT (advisor review
+  /// builds only). Leave unset or false for anything patients can install.
+  static bool get showDraftContent {
+    try {
+      return (dotenv.env['SHOW_DRAFT_CONTENT'] ?? '').toLowerCase() == 'true';
+    } catch (_) {
+      return false;
+    }
+  }
 }

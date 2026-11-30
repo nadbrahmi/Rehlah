@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../theme/rehlah_theme.dart';
 import '../../../../core/widgets/rehlah_widgets.dart';
+import '../../../../core/widgets/what_to_expect_card.dart';
 import '../../../../core/utils/user_session.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -58,6 +59,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           if (session.hasHighAlertToday)
             SliverToBoxAdapter(child: _buildHighAlertBanner(context)),
           SliverToBoxAdapter(child: _buildMedsVitalsRow(context, session)),
+          if (isInChemo)
+            const SliverToBoxAdapter(child: WhatToExpectCard()),
           // Micro-education — hide when more specific card already shows
           if (!session.isNadirWindow &&
               !session.isNadirApproaching &&
