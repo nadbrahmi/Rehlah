@@ -174,7 +174,7 @@ class WhatToExpectCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: RColors.teal700,
         borderRadius: RRadius.mdBR,
       ),
