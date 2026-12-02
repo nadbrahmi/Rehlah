@@ -92,6 +92,9 @@ class UserSession extends ChangeNotifier {
 
   // ── Supabase patient link ─────────────────────────────────────────────────
   String? supabasePatientId;
+
+  /// Care team phone number set by the hospital at onboarding. Empty if unset.
+  String careTeamPhone = '';
   DateTime? cycleStartDate;
 
   // ── Local persistence keys ─────────────────────────────────────────────────

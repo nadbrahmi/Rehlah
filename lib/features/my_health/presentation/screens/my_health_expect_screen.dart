@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../theme/rehlah_theme.dart';
 import '../../../../core/utils/user_session.dart';
 import '../../../../core/utils/protocols.dart';
+import '../../../../core/widgets/what_to_expect_card.dart';
 
 class MyHealthExpectScreen extends StatelessWidget {
   const MyHealthExpectScreen({super.key});
@@ -74,6 +75,7 @@ class MyHealthExpectScreen extends StatelessWidget {
       _dayStrip(session, maxDay),
       const SizedBox(height: 8),
       _plumHero(session, phase, isNadir),
+      const WhatToExpectCard(),
       _sectionHead('Likely this cycle'),
       const SizedBox(height: 8),
       ...symptoms.map((s) => _seRow(s)),

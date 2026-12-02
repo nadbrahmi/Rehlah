@@ -275,6 +275,11 @@ class SupabaseService {
     session.totalCycles    = (data['total_cycles'] as int?) ?? 8;
     session.cycleDaySetByUser = true;
     session.supabasePatientId = data['id'] as String?;
+    session.careTeamPhone = (data['care_team_phone'] as String?) ?? '';
+    // AC-T: assumed 4 AC cycles, then the Taxol block (confirm with the advisor).
+    // Without this the session default (Taxol) applied to every AC-T patient.
+    session.isTaxolPhase =
+        session.protocol == BreastProtocol.act && session.currentCycle > 4;
 
     final cycleStartStr = data['cycle_start_date'] as String?;
     if (cycleStartStr != null) {
