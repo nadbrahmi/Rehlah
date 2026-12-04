@@ -111867,12 +111867,12 @@ if(p.gyn()===0&&!p.gMN()&&i.glp())q.push(p.Cx("0","pending"))
 j.push(B.p(o,B.dP(A.cd,B.b([h,B.O(B.b([s,A.b4,r,A.cE,B.T(q,A.y,A.p,A.q,0,o,o)],k),A.M,A.p,A.q,0,A.C)],k),A.ab,A.bH),A.t,o,o,A.fm,o,o,A.bj,A.ek,o,o,o))
 j.push(new B.Y(A.cK,B.f("Track".toUpperCase(),o,o,o,A.bE,o,o,o),o))
 j.push(A.a5)
-i.qU()
+h=i.d
+if(h!=="Just diagnosed"&&h!=="Awaiting treatment plan"){i.qU()
 h=i.ok.a
 s=B.ej(i.y1,t.aF)
 r=p.gyn()>0?p.xB("Due soon",A.ba,A.b2):p.xB("All done \u2713",A.bu,A.bt)
-j.push(p.li(A.tT,A.bu,A.bt,new B.aBn(a),""+h+" of "+s.length+" doses today","Medications",r))
-j.push(p.li(A.kD,A.bc,A.bb,new B.aBo(a),p.aEw(),"Vitals",A.cv))
+j.push(p.li(A.tT,A.bu,A.bt,new B.aBn(a),""+h+" of "+s.length+" doses today","Medications",r))}j.push(p.li(A.kD,A.bc,A.bb,new B.aBo(a),p.aEw(),"Vitals",A.cv))
 h=i.glp()?"Checked in today \xb7 "+i.dx+" "+i.dy:"Last entry "+p.avf()
 j.push(p.li(A.a33,A.ba,A.b2,new B.aBp(a),h,"Journal",A.cv))
 j.push(new B.Y(A.cK,B.f("Understand".toUpperCase(),o,o,o,A.bE,o,o,o),o))
@@ -113341,27 +113341,27 @@ q=t.p
 return B.ak(p,B.p(p,B.dP(A.cd,B.b([l,B.O(B.b([k,A.aN,s,A.aN,m,A.aL,B.p(p,B.T(B.b([B.f(r,p,p,p,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.O,15,A.A,1.5333333333333334,0).dH(A.u,14,A.ac),p,p,p),A.dB,A.a4g],q),A.y,A.p,A.aC,0,p,p),A.t,p,p,A.xZ,p,p,p,A.a0Q,p,p,p)],q),A.M,A.p,A.q,0,A.C)],q),A.ab,A.bH),A.t,p,p,A.fm,p,p,A.t7,A.a1a,p,p,p),A.S,!1,p,p,p,p,p,p,p,p,p,p,p,p,p,p,p,p,new B.aGM(a),p,p,p,p,p,p)},
 akg(a){var s=null,r=B.a8(A.af.ad(0.35),1)
 return B.ak(s,B.p(s,B.T(B.b([A.a3N,A.bs,B.aa(B.f("Vitals HIGH alert \u2014 tap to review",s,s,s,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.F,13,A.A,1.4615384615384615,0).d1(A.bb,A.ac),s,s,s),1),A.a3L],t.p),A.y,A.p,A.q,0,s,s),A.t,s,s,new B.q(A.bc,s,r,A.a0,s,s,A.E),s,s,A.e1,A.t4,s,s,s),A.S,!1,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,new B.aGN(a),s,s,s,s,s,s)},
-akn(a3,a4){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2=null
-a4.vW()
-a4.qU()
-s=a4.ok.a
-r=a4.y1
+akn(a4,a5){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3=null
+a5.vW()
+a5.qU()
+s=a5.ok.a
+r=a5.y1
 q=t.aF
 p=B.ej(r,q).length===0?0:B.ej(r,q).length
 r=p>0
 o=r?s/p:0
 if(o>=0.8)n=A.b6
 else n=o>=0.5?A.aM:A.af
-q=a4.aA
-m=q.length===0?a2:A.l.ga8(q)
-l=m==null?a2:m.r
-k=q.length===0?a2:A.l.ga8(q)
-q=q.length===0?a2:A.l.ga8(q)
-j=q==null?a2:q.r
+q=a5.aA
+m=q.length===0?a3:A.l.ga8(q)
+l=m==null?a3:m.r
+k=q.length===0?a3:A.l.ga8(q)
+q=q.length===0?a3:A.l.ga8(q)
+j=q==null?a3:q.r
 i=j!=null&&j>=38
-h=a4.ga7Z()
+h=a5.ga7Z()
 q=k==null
-g=q?a2:k.gIB()
+g=q?a3:k.gIB()
 if(g==null)g=A.bZ
 if(h)f=A.af
 else f=A.aM
@@ -113374,20 +113374,22 @@ if(h)b="HIGH alert \u2014 see care team"
 else if(i)b="Fever \u2014 contact your care team"
 else{m=!q?"Latest reading":"Tap to record vitals"
 b=m}m=t.p
-a=B.T(B.b([B.p(a2,A.a49,A.t,a2,a2,A.UZ,a2,30,a2,a2,a2,a2,30),A.aX,B.f("MEDICATION",a2,a2,a2,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.F,11,A.N,1,1.54),a2,a2,a2)],m),A.y,A.p,A.q,0,a2,a2)
-a0=r?""+s+"/"+p:"\u2014"
-a0=B.cE(B.hv(B.aV(B.f(a0,a2,a2,a2,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.F,13,A.A,1.4615384615384615,0).dH(A.O,11,A.a2),a2,a2,a2),a2,a2),a2,a2,new B.a2a(o,n,a2),A.b0),52,52)
-a1=B.f(""+A.r.aq(o*100)+"%",a2,a2,a2,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.O,22,A.a2,1.2727272727272727,-0.22).ew(22),a2,a2,a2)
+a=B.b([],m)
+a0=a5.d
+if(a0!=="Just diagnosed"&&a0!=="Awaiting treatment plan"){a0=B.T(B.b([B.p(a3,A.a49,A.t,a3,a3,A.UZ,a3,30,a3,a3,a3,a3,30),A.aX,B.f("MEDICATION",a3,a3,a3,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.F,11,A.N,1,1.54),a3,a3,a3)],m),A.y,A.p,A.q,0,a3,a3)
+a1=r?""+s+"/"+p:"\u2014"
+a1=B.cE(B.hv(B.aV(B.f(a1,a3,a3,a3,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.F,13,A.A,1.4615384615384615,0).dH(A.O,11,A.a2),a3,a3,a3),a3,a3),a3,a3,new B.a2a(o,n,a3),A.b0),52,52)
+a2=B.f(""+A.r.aq(o*100)+"%",a3,a3,a3,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.O,22,A.a2,1.2727272727272727,-0.22).ew(22),a3,a3,a3)
 r=r?""+s+" of "+p+" doses today":"Add medications"
-r=B.aa(B.ak(a2,B.p(a2,B.O(B.b([a,A.aG,B.T(B.b([a0,A.bs,B.aa(B.O(B.b([a1,B.f(r,2,A.bV,a2,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.F,13,A.A,1.4615384615384615,0),a2,a2,a2)],m),A.M,A.p,A.q,0,A.C),1)],m),A.y,A.p,A.q,0,a2,a2)],m),A.M,A.p,A.q,0,A.C),A.t,a2,a2,A.jZ,a2,a2,a2,A.bS,a2,a2,a2),A.S,!1,a2,a2,a2,a2,a2,a2,a2,a2,a2,a2,a2,a2,a2,a2,a2,a2,new B.aGO(a3),a2,a2,a2,a2,a2,a2),1)
-a1=B.b([B.T(B.b([B.p(a2,B.cD(A.kD,f,a2,16),A.t,a2,a2,new B.q(e,a2,a2,A.c1,a2,a2,A.E),a2,30,a2,a2,a2,a2,30),A.aX,B.f("VITALS",a2,a2,a2,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.F,11,A.N,1,1.54),a2,a2,a2)],m),A.y,A.p,A.q,0,a2,a2),A.aG,B.f(d,a2,a2,a2,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.O,32,A.a2,1.125,-0.32).a5Y(c,A.bT,32),a2,a2,a2),A.b4],m)
-if((q?a2:k.f)!=null)a1.push(B.f(B.k(k.f)+" bpm",a2,a2,a2,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.F,13,A.A,1.4615384615384615,0).au(A.F),a2,a2,a2))
-a1.push(A.e8)
+A.l.E(a,B.b([B.aa(B.ak(a3,B.p(a3,B.O(B.b([a0,A.aG,B.T(B.b([a1,A.bs,B.aa(B.O(B.b([a2,B.f(r,2,A.bV,a3,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.F,13,A.A,1.4615384615384615,0),a3,a3,a3)],m),A.M,A.p,A.q,0,A.C),1)],m),A.y,A.p,A.q,0,a3,a3)],m),A.M,A.p,A.q,0,A.C),A.t,a3,a3,A.jZ,a3,a3,a3,A.bS,a3,a3,a3),A.S,!1,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,new B.aGO(a4),a3,a3,a3,a3,a3,a3),1),A.bs],m))}r=B.b([B.T(B.b([B.p(a3,B.cD(A.kD,f,a3,16),A.t,a3,a3,new B.q(e,a3,a3,A.c1,a3,a3,A.E),a3,30,a3,a3,a3,a3,30),A.aX,B.f("VITALS",a3,a3,a3,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.F,11,A.N,1,1.54),a3,a3,a3)],m),A.y,A.p,A.q,0,a3,a3),A.aG,B.f(d,a3,a3,a3,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.O,32,A.a2,1.125,-0.32).a5Y(c,A.bT,32),a3,a3,a3),A.b4],m)
+if((q?a3:k.f)!=null)r.push(B.f(B.k(k.f)+" bpm",a3,a3,a3,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.F,13,A.A,1.4615384615384615,0).au(A.F),a3,a3,a3))
+r.push(A.e8)
 q=B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.F,13,A.A,1.4615384615384615,0)
-if(h)a=A.af
-else a=i?A.af:A.F
-a1.push(B.f(b,2,A.bV,a2,q.au(a),a2,a2,a2))
-return new B.Y(A.e1,B.T(B.b([r,A.bs,B.aa(B.ak(a2,B.p(a2,B.O(a1,A.M,A.p,A.q,0,A.C),A.t,a2,a2,A.jZ,a2,a2,a2,A.bS,a2,a2,a2),A.S,!1,a2,a2,a2,a2,a2,a2,a2,a2,a2,a2,a2,a2,a2,a2,a2,a2,new B.aGP(a3),a2,a2,a2,a2,a2,a2),1)],m),A.y,A.p,A.q,0,a2,a2),a2)},
+if(h)m=A.af
+else m=i?A.af:A.F
+r.push(B.f(b,2,A.bV,a3,q.au(m),a3,a3,a3))
+a.push(B.aa(B.ak(a3,B.p(a3,B.O(r,A.M,A.p,A.q,0,A.C),A.t,a3,a3,A.jZ,a3,a3,a3,A.bS,a3,a3,a3),A.S,!1,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,a3,new B.aGP(a4),a3,a3,a3,a3,a3,a3),1))
+return new B.Y(A.e1,B.T(a,A.y,A.p,A.q,0,a3,a3),a3)},
 EN(a,b,c,d){var s=null,r=t.p
 return B.T(B.b([B.f(a,s,s,s,A.wC,s,s,s),A.aX,B.aa(B.O(B.b([B.f(b,s,s,s,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.O,15,A.A,1.5333333333333334,0).ko(13,A.ac),s,s,s),B.f(c,s,s,s,B.v().$5$color$fontSize$fontWeight$height$letterSpacing(A.F,13,A.A,1.4615384615384615,0).d1(d,A.N),s,s,s)],r),A.M,A.p,A.q,0,A.C),1)],r),A.M,A.p,A.q,0,s,s)},
 ako(a){var s,r,q,p,o,n,m,l,k=null,j="\u26a1"
