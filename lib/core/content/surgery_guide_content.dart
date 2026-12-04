@@ -180,7 +180,7 @@ class SurgeryGuideContent {
       'Heat, redness, pain, swelling or a change in colour around the breast or the scar.',
       'Fluid coming from the wound.',
       'A temperature above 38°C, or shivering and feeling generally unwell.',
-      'Swelling or pain that keeps getting worse, which can mean bleeding under the wound.',
+      'Swelling or pain that keeps increasing, which can mean bleeding under the wound.',
       'If you are having chemotherapy, also call your chemotherapy team straight away if you feel unwell.',
       '[Hospital: the number to call, day and night]',
     ],
