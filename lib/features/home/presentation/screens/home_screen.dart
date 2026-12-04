@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../../../core/config/env.dart';
 import 'package:flutter/services.dart';
+import '../../../../core/utils/call_care_team.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../theme/rehlah_theme.dart';
@@ -985,7 +987,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         : 'Last updated ${DateFormat('MMM d').format(labs.first.date)}';
 
     return Column(children: [
-      _quickRow(
+      if (!Env.betaLean) _quickRow(
         icon: Icons.auto_awesome_rounded,
         iconBg: RColors.teal50,
         iconFg: RColors.teal700,
@@ -993,7 +995,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         subtitle: 'Any question, any time',
         onTap: () => context.push('/ai-chat'),
       ),
-      _quickRow(
+      if (!Env.betaLean) _quickRow(
         icon: Icons.biotech_rounded,
         iconBg: RColors.sage100,
         iconFg: RColors.sage500,
@@ -1117,6 +1119,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   // ── Ask Rehlah prompt ──────────────────────────────────────────────────────
   Widget _buildAskRehlah(BuildContext context, UserSession session) {
+    if (Env.betaLean) return const SizedBox.shrink();
     final question = session.isNadirWindow
         ? 'What should I watch for during nadir?'
         : session.isMonitoring
@@ -1279,7 +1282,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         borderRadius: RRadius.mdBR,
         child: InkWell(
           borderRadius: RRadius.mdBR,
-          onTap: () {
+          onTap: () async {
+            if (phone.isNotEmpty && await callCareTeam(phone)) return;
             if (phone.isNotEmpty) Clipboard.setData(ClipboardData(text: phone));
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Text(phone.isEmpty

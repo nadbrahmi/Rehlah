@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/config/env.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../theme/rehlah_theme.dart';
 import '../../../../../core/utils/user_session.dart';
@@ -119,7 +120,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
                     : _pill('All done ✓', RColors.sage100, RColors.sage700),
                 onTap: () => context.push('/care/medications'),
               ),
-              _toolRow(
+              if (!Env.betaLean) _toolRow(
                 iconBg: RColors.clay100, iconFg: RColors.clay700,
                 icon: Icons.thermostat_rounded,
                 title: 'Vitals',
@@ -161,7 +162,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
                     color: RColors.sand300, size: 20),
                 onTap: () => context.push('/my-health/expect'),
               ),
-              if (_session.treatmentPhase == 'In chemotherapy')
+              if (!Env.betaLean && _session.treatmentPhase == 'In chemotherapy')
                 _toolRow(
                   iconBg: RColors.sky100, iconFg: RColors.sky500,
                   icon: Icons.calendar_view_month_rounded,
@@ -171,7 +172,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
                       color: RColors.sand300, size: 20),
                   onTap: () => context.push('/care/cycle-tracker'),
                 ),
-              if (_session.isMonitoring)
+              if (!Env.betaLean && _session.isMonitoring)
                 _toolRow(
                   iconBg: RColors.sky100, iconFg: RColors.sky500,
                   icon: Icons.calendar_view_month_rounded,
@@ -193,7 +194,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
                 ),
               _sectionHead('Records'),
               const SizedBox(height: 8),
-              _toolRow(
+              if (!Env.betaLean) _toolRow(
                 iconBg: RColors.teal100, iconFg: RColors.teal700,
                 icon: Icons.science_outlined,
                 title: 'Lab results',

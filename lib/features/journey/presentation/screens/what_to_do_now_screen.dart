@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/utils/call_care_team.dart';
 import '../../../../core/utils/tr.dart';
 import '../../../../core/utils/user_session.dart';
 import '../../../../theme/rehlah_theme.dart';
@@ -96,6 +97,12 @@ class _WhatToDoNowScreenState extends State<WhatToDoNowScreen> {
                 ),
                 if (phone.isNotEmpty) ...[
                   const SizedBox(height: 12),
+                  FilledButton.icon(
+                    icon: const Icon(Icons.phone),
+                    label: Text(Tr.t(context, 'اتصلي الآن', 'Call now')),
+                    onPressed: () => callCareTeam(phone),
+                  ),
+                  const SizedBox(height: 8),
                   OutlinedButton.icon(
                     icon: const Icon(Icons.copy),
                     label: Text(Tr.t(context, 'انسخي الرقم', 'Copy number')),

@@ -1,3 +1,4 @@
+import '../config/env.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/welcome/presentation/screens/welcome_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -39,6 +40,12 @@ final appRouter = GoRouter(
     if (state.matchedLocation == '/welcome' &&
         UserSession().supabasePatientId != null) {
       return '/';
+    }
+    if (Env.betaLean) {
+      const out = ['/connect', '/ai-chat', '/vitals', '/care/labs',
+          '/care/cycle-tracker', '/monitoring/cycle-tracker', '/caregiver'];
+      final loc = state.matchedLocation;
+      if (out.any((p) => loc == p || loc.startsWith('$p/'))) return '/';
     }
     // Chemotherapy-only pages are not part of the surgery journey.
     if (UserSession().surgeryJourneyActive) {

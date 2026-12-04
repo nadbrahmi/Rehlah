@@ -44,7 +44,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
         SymptomLibrary.sleep,
       ];
     } else {
-      _primarySymptoms = _session.currentPhase.primarySymptoms;
+      _primarySymptoms = _fourFor(_session.currentPhase);
     }
     for (final s in _primarySymptoms) {
       _scores[s.key] = 0.0;
@@ -363,6 +363,22 @@ class _CheckInScreenState extends State<CheckInScreen> {
         const SizedBox(height: 6),
       ]),
     );
+  }
+
+  // Locked MVP: at most 4 symptoms a day, chosen by phase. This is the
+  // Blueprint's working matrix, mapped to the symptoms the app has.
+  // [Advisor: sign the final matrix per protocol.]
+  static List<ProtocolSymptom> _fourFor(ChemoPhase p) {
+    if (p.isNadir) {
+      return [SymptomLibrary.fever, SymptomLibrary.fatigue,
+          SymptomLibrary.mouthSores, SymptomLibrary.mood];
+    }
+    if (p.cycleDayEnd <= 7) {
+      return [SymptomLibrary.nausea, SymptomLibrary.fatigue,
+          SymptomLibrary.pain, SymptomLibrary.appetite];
+    }
+    return [SymptomLibrary.fatigue, SymptomLibrary.mood,
+        SymptomLibrary.sleep, SymptomLibrary.appetite];
   }
 
   // Labelled steps. Each sets a value on the same 0 to 10 scale as before,

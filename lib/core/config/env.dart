@@ -17,4 +17,15 @@ class Env {
       return false;
     }
   }
+
+  /// Beta build: hides everything the Scope Decision Note puts out of the beta
+  /// (AI chat, community, vitals, labs, cycle tracker, caregiver view).
+  /// On by default. Set BETA_LEAN=false to bring them back.
+  static bool get betaLean {
+    try {
+      return (dotenv.env['BETA_LEAN'] ?? 'true').toLowerCase() != 'false';
+    } catch (_) {
+      return true;
+    }
+  }
 }
