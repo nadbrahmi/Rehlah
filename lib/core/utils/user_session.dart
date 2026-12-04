@@ -194,6 +194,27 @@ class UserSession extends ChangeNotifier {
     }
   }
 
+  /// Signs out on this device: clears everything saved here and forgets the
+  /// patient. Her data on the server is not touched.
+  Future<void> signOutOnDevice() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.clear();
+    } catch (_) {}
+    supabasePatientId = null;
+    carePath = '';
+    journeyStage = '';
+    reconPlan = '';
+    journeyStep = -1;
+    surgeryDate = null;
+    priorities = {};
+    journeyDone = {};
+    hospitalName = '';
+    careTeamPhone = '';
+    _name = 'Nadia';
+    notifyListeners();
+  }
+
   Future<void> _saveJourney() async {
     try {
       final prefs = await SharedPreferences.getInstance();
