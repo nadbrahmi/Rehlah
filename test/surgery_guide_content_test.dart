@@ -15,6 +15,7 @@ List<String> _allText(SurgeryGuidePack p) => [
       ...p.timing,
       ...p.askSurgeon,
       ...p.bringToVisit,
+      ...p.whenToCall,
     ];
 
 void main() {
@@ -37,6 +38,20 @@ void main() {
     test('has questions to ask the surgeon and sources', () {
       expect(pack.askSurgeon.length, greaterThanOrEqualTo(8));
       expect(pack.sources, isNotEmpty);
+    });
+
+    test('names trusted public sources from several countries', () {
+      final all = pack.sources.join(' | ');
+      for (final org in ['HAS', 'Ligue contre le cancer', 'Deutsche Krebsgesellschaft',
+          'Macmillan', 'Cancer Research UK']) {
+        expect(all.contains(org), isTrue, reason: org);
+      }
+    });
+
+    test('hospital numbers and figures are confirmed by the surgeon', () {
+      expect(pack.whenToCall, isNotEmpty);
+      expect(pack.whenToCall.any((t) => t.contains('38')), isTrue);
+      expect(pack.whenToCall.any((t) => t.contains('[Hospital')), isTrue);
     });
 
     test('never ranks or tells the patient what to choose', () {

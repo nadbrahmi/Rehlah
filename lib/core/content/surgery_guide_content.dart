@@ -6,12 +6,18 @@
 // hospital-specific and must be confirmed by the surgeon or the hospital.
 //
 // Sources used for the draft (patient information, checked 2026-12-04):
-//   Cancer Research UK, breast reconstruction: types, timing, questions
-//   National Cancer Institute, "What is breast reconstruction?" (flap types, flat closure)
-//   American Cancer Society, reconstruction surgery and questions to ask
-//   Cambridge University Hospitals NHS, breast reconstruction patient information
-//   BAPRAS public information hub, breast reconstruction
-//   Macmillan, talking to your surgeon
+//   HAS and INCa (France): "Reconstruction mammaire: de la réflexion à la
+//     décision" decision aid, and the INCa/HAS patient brochure (March 2023)
+//   Ligue contre le cancer (France): "La reconstruction du sein après un cancer"
+//   Deutsche Krebsgesellschaft patient portal (Germany): breast cancer follow-up
+//   Geneva University Hospitals (HUG, Switzerland): abdominal flap
+//   Macmillan Cancer Support: what to expect after breast reconstruction
+//   Cancer Research UK: types of reconstruction, using body tissue
+//   BAPRAS: breast reconstruction recovery
+//   Cambridge University Hospitals NHS: breast reconstruction
+//   National Cancer Institute and American Cancer Society: flap types, questions
+// Figures are typical ranges from these sources. They differ by hospital and
+// by person, so each one is followed by a [Surgeon: ...] confirmation.
 //
 // Rules for editing this file:
 //   * Every option shows good things to know AND things to think about.
@@ -47,6 +53,7 @@ class SurgeryGuidePack {
   final List<String> timing;
   final List<String> askSurgeon;
   final List<String> bringToVisit;
+  final List<String> whenToCall;
   final List<String> sources;
 
   const SurgeryGuidePack({
@@ -59,6 +66,7 @@ class SurgeryGuidePack {
     required this.timing,
     required this.askSurgeon,
     required this.bringToVisit,
+    required this.whenToCall,
     required this.sources,
   });
 }
@@ -68,7 +76,7 @@ class SurgeryGuideContent {
 
   static const SurgeryGuidePack pack = SurgeryGuidePack(
     id: 'breast_surgery_reconstruction',
-    version: '0.1',
+    version: '0.2',
     status: ContentStatus.draft,
     intro: [
       'This guide explains the main choices after a breast cancer diagnosis, so you can talk with your surgeon with confidence. It does not tell you which one to choose.',
@@ -81,12 +89,12 @@ class SurgeryGuideContent {
         summary:
             'A silicone or saline implant is used to recreate the shape of the breast. Sometimes a temporary expander is placed first and replaced by the implant later.',
         goodToKnow: [
-          'The operation is usually simpler than a flap operation. [Surgeon: typical hospital stay and recovery here]',
+          'The operation is usually simpler than a flap operation, with shorter scars that stay on the breast. A stay of up to 2 nights is typical, and some centres do it as a day case. [Surgeon: your stay and recovery]',
           'It does not need a second surgical site on your body.',
-          'It is often done in stages.',
+          'It is often done in stages. If an expander is used, it is filled with saline at clinic visits, then replaced by the implant in a second operation, often some months later. [Surgeon: timing]',
         ],
         thinkAbout: [
-          'An implant is a foreign body. Long-term problems are more likely than with reconstruction using your own tissue, and an implant may need to be replaced or removed in future. [Surgeon: how long implants usually last, and the follow-up needed]',
+          'An implant is a foreign body. Further surgery is more likely than with reconstruction using your own tissue. The capsule around an implant can tighten and harden, and implants can rupture or leak. French guidance gives about 10 years as the usual time to consider replacement, though an implant in good condition can stay longer. [Surgeon: how long implants usually last, and the checks needed, such as ultrasound or MRI]',
           'Radiotherapy can increase complications and affect how the result looks. If you may need radiotherapy, ask whether an implant suits you, and when.',
           'You may need more than one operation to reach the final result.',
         ],
@@ -101,8 +109,9 @@ class SurgeryGuideContent {
           'Unlike a TRAM flap, a DIEP flap does not take the abdominal muscle.',
         ],
         thinkAbout: [
-          'It is a longer operation than an implant, and recovery is usually longer too. [Surgeon: typical hospital stay and recovery here]',
-          'It leaves a scar and a second area to heal on your abdomen.',
+          'It is a long operation, often 5 to 10 hours, and recovery is longer than for an implant. A stay of up to about a week is typical, recovery is often around 7 weeks, and the tummy can take 6 months or more to feel supple again. [Surgeon: your stay and recovery]',
+          'It leaves a scar and a second area to heal on your abdomen. Some people have a weaker tummy wall afterwards. This is less likely than with a TRAM flap, because the muscle stays in place. A compression garment is usually worn for some weeks.',
+          'Blood clots can block the vessels that feed the flap. Some people go back to theatre within the first days. Losing the flap is rare. [Surgeon: how the flap is checked in hospital]',
           'It needs a surgeon trained in microsurgery, so fewer places offer it. [Hospital: is DIEP offered here, and who performs it?]',
           'Not everyone is suitable. Your surgeon will look at your general health, your body shape, any earlier surgery and any planned radiotherapy.',
         ],
@@ -116,7 +125,8 @@ class SurgeryGuideContent {
           'There are several flap types, so if one is not suitable for you, another may be.',
         ],
         thinkAbout: [
-          'Each type has its own scars and recovery. Ask your surgeon to explain the differences for your body. [Surgeon: which flap types are offered here]',
+          'Each type has its own scars and recovery. A back (latissimus dorsi) flap leaves a scar of about 15 cm on the back, usually means up to 5 days in hospital, and about 6 weeks or more to recover. Arm weakness is possible. [Surgeon: which flap types are offered here]',
+          'A TRAM flap takes abdominal muscle. Geneva University Hospitals notes that the DIEP flap has largely replaced it because of problems at the donor site.',
         ],
       ),
       GuideOption(
@@ -126,7 +136,7 @@ class SurgeryGuideContent {
             'Some people choose not to have a reconstruction. Some choose a flat closure, where the chest is closed smoothly after the mastectomy. Some use an external breast form instead. [Surgeon or breast care nurse: external forms available here]',
         goodToKnow: [
           'The operation and recovery are shorter than with a reconstruction.',
-          'You can still decide later. Reconstruction can often be done after treatment if you change your mind. [Surgeon: confirm for your case]',
+          'You can still decide later, even years after surgery. Many people also choose touch-ups to the flat chest. [Surgeon: confirm for your case]',
         ],
         thinkAbout: [
           'It is a personal choice, and there is no wrong answer.',
@@ -139,6 +149,9 @@ class SurgeryGuideContent {
       'Immediate reconstruction is done at the same time as the mastectomy. Delayed reconstruction is done after the mastectomy has healed, often after other treatment is finished.',
       'If you are likely to need radiotherapy after surgery, ask your team how that affects the timing and the type of reconstruction. Radiotherapy can increase the risk of complications and affect how the result looks.',
       'Some hospitals offer a middle path, where a temporary reconstruction is placed at the time of the mastectomy and the final one is decided after radiotherapy. [Surgeon: is this offered here?]',
+      'Reconstruction usually happens in about 3 stages: the breast shape, then a nipple and areola if wanted, then touch-ups. Each stage has at least one operation and some weeks of recovery, and stages are often 3 to 6 months apart. [Surgeon: your stages]',
+      'A nipple can usually be made from your own tissue from a few months after the breast is rebuilt, as a small operation that is often day case. A tattoo can follow a few weeks later. A stick-on nipple needs no surgery. [Surgeon: your timing]',
+      'Chemotherapy is not delayed by reconstruction, even when it starts the same day as the mastectomy. If you smoke, your team will ask you to stop several weeks before and after. [Surgeon: confirm for your case]',
       'Taking one step at a time is a valid choice. A delayed reconstruction gives you more time to decide and lets you focus on treatment first.',
       'Current evidence does not show that reconstruction raises the risk of the cancer coming back. It rarely hides a return of the cancer. [Surgeon: confirm]',
       'A reconstructed breast will look and feel different from the breast that was removed, and it will not be exactly the same as your other breast.',
@@ -163,13 +176,25 @@ class SurgeryGuideContent {
       'A list of your medicines and any earlier surgery.',
       'Your pathology or scan reports, if you have them.',
     ],
+    whenToCall: [
+      'Heat, redness, pain, swelling or a change in colour around the breast or the scar.',
+      'Fluid coming from the wound.',
+      'A temperature above 38°C, or shivering and feeling generally unwell.',
+      'Swelling or pain that keeps getting worse, which can mean bleeding under the wound.',
+      'If you are having chemotherapy, also call your chemotherapy team straight away if you feel unwell.',
+      '[Hospital: the number to call, day and night]',
+    ],
     sources: [
+      'HAS and INCa (France): Reconstruction mammaire, de la réflexion à la décision; patient brochure, March 2023',
+      'Ligue contre le cancer (France): La reconstruction du sein après un cancer',
+      'Deutsche Krebsgesellschaft patient portal (Germany): breast cancer follow-up',
+      'Geneva University Hospitals (Switzerland): breast reconstruction with an abdominal flap',
+      'Macmillan Cancer Support: what to expect after breast reconstruction',
       'Cancer Research UK: breast reconstruction (types and timing)',
       'National Cancer Institute: What is breast reconstruction?',
       'American Cancer Society: reconstruction surgery and questions to ask your surgeon',
       'Cambridge University Hospitals NHS: breast reconstruction patient information',
       'BAPRAS: public information on breast reconstruction',
-      'Macmillan Cancer Support: talking to your surgeon',
     ],
   );
 }

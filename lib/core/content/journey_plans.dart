@@ -6,7 +6,10 @@
 // surgeon specific and must be confirmed. Arabic labels need a native review.
 //
 // Rules for editing this file:
-//   * No timings or medical instructions in the steps: those are [bracketed].
+//   * Timings and medical instructions come from public patient information
+//     (HAS/INCa, Ligue contre le cancer, Deutsche Krebsgesellschaft, Macmillan,
+//     Cancer Research UK, BAPRAS, HUG) and each ends with a [Surgeon: ...] check.
+//   * The surgeon or hospital always has the last word on any figure.
 //   * No ranking, no "best", no "should", no "normal".
 //   * Decision priorities become questions for the surgeon, never a result.
 
@@ -78,11 +81,11 @@ class JourneyPlans {
   static const _ready = JourneyStep('Getting ready',
       'Tests and visits before surgery. [Hospital: what to bring and when to arrive]');
   static const _check = JourneyStep('Check-up with your surgeon',
-      'Your team checks healing and talks through your lab results.');
+      'A clinic check a few weeks after surgery to see that wounds are healing, and a review some months later. Your team also talks through your lab results. [Surgeon: your dates]');
   static const _long = JourneyStep('Long-term check-ups',
-      'Visits and scans on the schedule your team sets.');
+      'Visits and scans on the schedule your team sets. Many guidelines have clinic visits about every 3 months in the first years, then less often, with yearly breast imaging where it applies. [Hospital: your schedule]');
   static const _hospital = JourneyStep('In hospital',
-      'Drain and wound care are shown to you. [Surgeon: usual stay]');
+      'Drain and wound care are shown to you. After an implant, up to about 2 nights is typical. After a flap, up to about a week. [Surgeon: your stay]');
 
   static const List<ReconPlan> plans = [
     ReconPlan(
@@ -97,10 +100,10 @@ class JourneyPlans {
             'Mastectomy, with an implant or tissue expander placed in the same operation.'),
         _hospital,
         JourneyStep('Recovering at home',
-            'Rest and wound care as your team shows you. [Surgeon: when to restart usual activity]'),
+            'Rest and wound care as your team shows you. A soft bra without underwires is often advised at first. Sports that load the chest usually wait at least a month. [Surgeon: when to restart usual activity]'),
         _check,
         JourneyStep('Expander filling and exchange',
-            'If an expander was used: filling visits, then a second operation for the implant. [Surgeon: timing]',
+            'If an expander was used: filling visits in clinic, then a second operation for the implant, often 3 to 6 months after the first. [Surgeon: timing]',
             optional: true),
         _long,
       ],
@@ -114,14 +117,14 @@ class JourneyPlans {
         _plan,
         _ready,
         JourneyStep('Surgery day',
-            'Mastectomy and DIEP flap in one long operation, with two surgical sites.'),
+            'Mastectomy and DIEP flap in one long operation, often 5 to 10 hours, with two surgical sites.'),
         JourneyStep('In hospital',
-            'Your team checks the new breast often. [Surgeon: usual stay and checks]'),
+            'Your team checks the new breast often in the first days. A stay of up to about a week is typical. [Surgeon: your stay and checks]'),
         JourneyStep('Recovering at home',
-            'Chest and abdomen both heal. [Surgeon: recovery time and lifting limits]'),
+            'Chest and abdomen both heal. Recovery is often around 7 weeks, and a return to sport is often 8 to 10 weeks or more. The tummy can take 6 months or more to feel supple. A compression garment is worn for some weeks. [Surgeon: recovery time and lifting limits]'),
         _check,
         JourneyStep('Revision or nipple reconstruction',
-            'Small follow-up operations some people choose. [Surgeon: timing]',
+            'Small follow-up operations some people choose, such as a nipple from your own tissue a few months later, often as day surgery. A tattoo can follow a few weeks after. [Surgeon: timing]',
             optional: true),
         _long,
       ],
@@ -142,7 +145,7 @@ class JourneyPlans {
         JourneyStep('Deciding about reconstruction',
             'There is no rush. Read the guide and meet a reconstruction surgeon. [Surgeon: timing]'),
         JourneyStep('Reconstruction surgery',
-            'A separate operation, with its own hospital stay and recovery.'),
+            'A separate operation, with its own hospital stay and recovery, usually planned a few months after treatment ends. [Surgeon: timing]'),
         _long,
       ],
     ),
