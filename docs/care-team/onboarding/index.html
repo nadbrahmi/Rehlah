@@ -477,6 +477,39 @@
             Shown to the patient as the number to call. Use your 24-hour line if you have one
           </div>
         </div>
+        <div class="field">
+          <label>Hospital name <span class="opt">optional</span></label>
+          <input type="text" id="hospital-name" placeholder="e.g. Your hospital's full name">
+          <div class="field-hint">
+            <svg viewBox="0 0 11 11" fill="none"><circle cx="5.5" cy="5.5" r="4.5" stroke="currentColor" stroke-width="1"/><path d="M5.5 3.5v2.5l1.5 1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+            Used to show the patient the specialists your hospital lists. Spell it the same way every time
+          </div>
+        </div>
+        <div class="field">
+          <label>Care path <span class="opt">optional</span></label>
+          <select id="care-path">
+            <option value="">Chemotherapy (default)</option>
+            <option value="surgery">Surgery: mastectomy and reconstruction</option>
+          </select>
+          <div class="field-hint">
+            For surgery patients, protocol and cycle start are not needed. Skip them
+          </div>
+        </div>
+        <div class="field">
+          <label>Reconstruction plan <span class="opt">surgery path only</span></label>
+          <select id="recon-plan">
+            <option value="">Not set: the patient chooses</option>
+            <option value="implant">Mastectomy with implant, same time</option>
+            <option value="diep">Mastectomy with DIEP flap, same time</option>
+            <option value="later">Mastectomy now, reconstruction later</option>
+            <option value="none">Mastectomy without reconstruction</option>
+            <option value="undecided">Not decided yet</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Surgery date <span class="opt">surgery path only, optional</span></label>
+          <input type="date" id="surgery-date">
+        </div>
       </div>
     </div>
 

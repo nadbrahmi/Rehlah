@@ -6,6 +6,7 @@ import '../../../../theme/rehlah_theme.dart';
 import '../../../../core/widgets/rehlah_widgets.dart';
 import '../../../../core/widgets/what_to_expect_card.dart';
 import '../../../../core/utils/user_session.dart';
+import '../../../../core/widgets/journey_additions.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -55,6 +56,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         child: CustomScrollView(slivers: [
           SliverToBoxAdapter(child: _buildHeader(context, session)),
           SliverToBoxAdapter(child: _buildPhaseBanner(session, isInChemo, isMonitoring)),
+          if (session.surgeryJourneyActive)
+            const SliverToBoxAdapter(child: JourneyNextStepCard()),
           SliverToBoxAdapter(child: _buildHeroCard(context, session)),
           if (session.hasHighAlertToday)
             SliverToBoxAdapter(child: _buildHighAlertBanner(context)),

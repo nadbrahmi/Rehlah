@@ -4,6 +4,7 @@ import '../../../../theme/rehlah_theme.dart';
 import '../../../../core/utils/user_session.dart';
 import '../../../../core/utils/protocols.dart';
 import '../../../../core/utils/invite_codes.dart';
+import '../../../../core/content/journey_plans.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -91,10 +92,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  void _next() {
+  Future<void> _next() async {
     if (_page == 2) UserSession().name = _firstName;
     if (_page == 3) UserSession().cancerType = _cancerTypes[_typeIndex];
-    if (_page == 4) UserSession().treatmentPhase = _phases[_phaseIndex];
+    if (_page == 4) {
+      UserSession().treatmentPhase = _phases[_phaseIndex];
+      // Breast cancer, early phase: one extra page asks what is going on, in
+      // options or her own words. The existing pages carry on either way.
+      if (JourneyContent.visible &&
+          JourneyPlans.offerJourney(
+              _cancerTypes[_typeIndex], _phases[_phaseIndex])) {
+        await context.push<bool>('/journey/tell-more');
+        if (!mounted) return;
+      }
+    }
     if (_page == 5 && _showProtocolStep) {
       final selected = _protocols[_protocolIndex].protocol;
       UserSession().protocol = selected;

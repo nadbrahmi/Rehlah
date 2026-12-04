@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../theme/rehlah_theme.dart';
 import '../../../../../core/utils/user_session.dart';
+import '../../../../../core/content/journey_plans.dart';
 
 class CareHubScreen extends StatefulWidget {
   const CareHubScreen({super.key});
@@ -165,6 +166,16 @@ class _CareHubScreenState extends State<CareHubScreen> {
                   trailing: const Icon(Icons.chevron_right_rounded,
                       color: RColors.sand300, size: 20),
                   onTap: () => context.push('/monitoring/cycle-tracker'),
+                ),
+              if (_session.isSurgeryPath && JourneyContent.visible && _session.isMonitoring)
+                _toolRow(
+                  iconBg: RColors.teal100, iconFg: RColors.teal700,
+                  icon: Icons.event_available_rounded,
+                  title: 'Check-ups and scans',
+                  subtitle: 'Set by your care team, after treatment',
+                  trailing: const Icon(Icons.chevron_right_rounded,
+                      color: RColors.sand300, size: 20),
+                  onTap: () => context.push('/journey/follow-up'),
                 ),
               _sectionHead('Records'),
               const SizedBox(height: 8),

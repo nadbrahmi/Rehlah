@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../theme/rehlah_theme.dart';
 import '../../../../core/utils/user_session.dart';
+import '../../../../core/widgets/journey_additions.dart';
 
 class MyHealthJourneyScreen extends StatelessWidget {
   const MyHealthJourneyScreen({super.key});
@@ -64,6 +65,13 @@ class MyHealthJourneyScreen extends StatelessWidget {
     final remaining = totalCycles - currentCycle;
     final treatmentName = _treatmentDisplay(session.treatmentPhase);
 
+    if (session.surgeryJourneyActive) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
+        SizedBox(height: 4),
+        JourneyPlanSection(),
+        SizedBox(height: 24),
+      ]);
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SizedBox(height: 4),
       _hero(treatmentName, currentCycle, totalCycles, remaining),
