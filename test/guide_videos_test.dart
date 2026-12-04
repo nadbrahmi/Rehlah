@@ -24,9 +24,9 @@ void main() {
     await tester.pumpWidget(MaterialApp(
         theme: buildRehlahTheme(), home: const GuideVideoScreen(id: 'options')));
     await tester.pumpAndSettle();
-    expect(find.text(GuideVideos.all.first.linesEn.first), findsOneWidget);
+    expect(find.text(GuideVideos.byId('options')!.linesEn.first), findsOneWidget);
     await tester.drag(find.byType(PageView), const Offset(-600, 0));
     await tester.pumpAndSettle();
-    expect(find.text(GuideVideos.all.first.linesEn[1]), findsOneWidget);
+    expect(find.text(GuideVideos.byId('options')!.linesEn[1]), findsOneWidget);
   });
 }
