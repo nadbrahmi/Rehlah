@@ -29,6 +29,7 @@ import '../../features/journey/presentation/screens/journey_screen.dart';
 import '../../features/journey/presentation/screens/what_matters_screen.dart';
 import '../../features/journey/presentation/screens/my_summary_screen.dart';
 import '../../features/journey/presentation/screens/support_screen.dart';
+import '../../features/journey/presentation/screens/mastectomy_check_screen.dart';
 import '../content/journey_plans.dart';
 import 'shell_screen.dart';
 import 'user_session.dart';
@@ -70,6 +71,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/vitals',          builder: (c, s) => const VitalsScreen()),
     GoRoute(path: '/vitals/history',  builder: (c, s) => const VitalsHistoryScreen()),
     GoRoute(path: '/profile/privacy', builder: (c, s) => const PrivacyScreen()),
+    GoRoute(path: '/journey/check',         builder: (c, s) => const MastectomyCheckScreen()),
     GoRoute(path: '/journey/stage',         builder: (c, s) => const JourneyStageScreen()),
     GoRoute(path: '/journey/plan',          builder: (c, s) => const ReconPlanScreen()),
     GoRoute(path: '/journey/steps',         builder: (c, s) => const JourneyScreen()),

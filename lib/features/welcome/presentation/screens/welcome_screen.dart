@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/content/journey_plans.dart';
 import '../../../../theme/rehlah_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/utils/invite_codes.dart';
@@ -283,29 +282,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     ]),
                   ),
                 ),
-
-                if (JourneyContent.visible) ...[
-                  const SizedBox(height: 10),
-                  GestureDetector(
-                    onTap: () => context.go('/journey/stage'),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      decoration: BoxDecoration(
-                        color: RColors.teal50,
-                        borderRadius: RRadius.mdBR,
-                        border: Border.all(color: RColors.teal100, width: 0.8)),
-                      child: Column(children: [
-                        Text('Mastectomy and reconstruction journey',
-                          style: RText.body.copyWith(fontWeight: FontWeight.w500)),
-                        const SizedBox(height: 2),
-                        Text('Decide, prepare and recover with support',
-                          style: RText.small.copyWith(
-                            color: RColors.sand500, fontWeight: FontWeight.w300)),
-                      ]),
-                    ),
-                  ),
-                ],
 
                 const SizedBox(height: 10),
 

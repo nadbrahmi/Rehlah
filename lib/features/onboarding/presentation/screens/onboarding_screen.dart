@@ -4,6 +4,7 @@ import '../../../../theme/rehlah_theme.dart';
 import '../../../../core/utils/user_session.dart';
 import '../../../../core/utils/protocols.dart';
 import '../../../../core/utils/invite_codes.dart';
+import '../../../../core/content/journey_plans.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -91,10 +92,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  void _next() {
+  Future<void> _next() async {
     if (_page == 2) UserSession().name = _firstName;
     if (_page == 3) UserSession().cancerType = _cancerTypes[_typeIndex];
-    if (_page == 4) UserSession().treatmentPhase = _phases[_phaseIndex];
+    if (_page == 4) {
+      UserSession().treatmentPhase = _phases[_phaseIndex];
+      // A breast cancer patient at an early stage is asked if she needs a
+      // mastectomy. If so, she continues on the surgery journey instead.
+      if (JourneyContent.visible &&
+          JourneyPlans.askMastectomy(
+              _cancerTypes[_typeIndex], _phases[_phaseIndex])) {
+        final yes = await context.push<bool>('/journey/check');
+        if (!mounted) return;
+        if (yes == true) {
+          context.go('/journey/stage');
+          return;
+        }
+      }
+    }
     if (_page == 5 && _showProtocolStep) {
       final selected = _protocols[_protocolIndex].protocol;
       UserSession().protocol = selected;

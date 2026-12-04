@@ -108,6 +108,7 @@ function getProtocolMedications(protocolId) {
 async function _submitToSupabase(code) {
   const protocolId  = PROTOCOL_ID_MAP[selectedProtocol] || selectedProtocol
   const totalCycles = TOTAL_CYCLES_MAP[selectedProtocol] || 8
+  const surgeryPath = (document.getElementById('care-path')?.value || '') === 'surgery'
   const cycleNum    = parseInt(document.getElementById('cycle-num')?.value || '1')
   const cycleStart  = document.getElementById('cycle-start')?.value || null
   const apptDate    = document.getElementById('appt-date')?.value   || null
@@ -121,6 +122,9 @@ async function _submitToSupabase(code) {
   const carePhone   = (document.getElementById('care-phone')?.value || '').trim()
   const hospitalName = (document.getElementById('hospital-name')?.value || '').trim()
   const carePath = (document.getElementById('care-path')?.value || '').trim()
+  const reconPlan = (document.getElementById('recon-plan')?.value || '').trim()
+  const surgeryDate = (document.getElementById('surgery-date')?.value || '').trim()
+  const isSurgery = carePath === 'surgery'
 
   const { data: patient, error } = await supabaseClient
     .from('patients')
@@ -128,9 +132,9 @@ async function _submitToSupabase(code) {
       name:              patientName,
       date_of_birth:     patientDob,
       diagnosis:         cancerType,
-      protocol_id:       protocolId,
+      protocol_id:       surgeryPath ? null : protocolId,
       cycle_number:      cycleNum,
-      cycle_start_date:  cycleStart,
+      cycle_start_date:  surgeryPath ? null : cycleStart,
       total_cycles:      totalCycles,
       invite_code:       code,
       oncologist_email:  oncoEmail || null,
@@ -140,6 +144,9 @@ async function _submitToSupabase(code) {
       // Only sent when filled in, so onboarding keeps working until migration 006 is applied.
       ...(hospitalName ? { hospital_name: hospitalName } : {}),
       ...(carePath ? { care_path: carePath } : {}),
+      // Needs migrations 007 and 008. Only sent for surgery patients.
+      ...(isSurgery && reconPlan ? { recon_plan: reconPlan } : {}),
+      ...(isSurgery && surgeryDate ? { surgery_date: surgeryDate } : {}),
       patient_phone:     phoneRaw ? `+971${phoneRaw.replace(/\D/g, '')}` : null,
       patient_email:     patientEmail || null,
     })
@@ -413,7 +420,10 @@ function validateStep(stepNum) {
   const required = STEP_REQUIRED[stepNum] || [];
   const errors = [];
 
+  const surgeryPath = (document.getElementById('care-path')?.value || '') === 'surgery'
   required.forEach(req => {
+    // Surgery patients have no chemotherapy protocol or cycle start
+    if (surgeryPath && (req.id === '__protocol__' || req.id === 'cycle-start')) return;
     if (req.id === '__protocol__') {
       if (!selectedProtocol) {
         const grid  = document.getElementById('protocol-grid');

@@ -23,9 +23,12 @@ class _JourneyStageScreenState extends State<JourneyStageScreen> {
   @override
   void initState() {
     super.initState();
-    _selected = UserSession().journeyStage;
-    final n = UserSession().name;
-    if (UserSession().supabasePatientId == null && n != 'Nadia') _name.text = n;
+    final s = UserSession();
+    _selected = s.journeyStage;
+    // Manual setup: start from what she told us about her stage.
+    if (_selected.isEmpty && s.supabasePatientId == null) {
+      _selected = JourneyPlans.stageForPhase(s.treatmentPhase);
+    }
   }
 
   @override
@@ -41,9 +44,12 @@ class _JourneyStageScreenState extends State<JourneyStageScreen> {
     }
     // New and deciding patients start with "not decided yet"; "later" has one
     // obvious plan. Everyone else confirms their plan on the next screen.
+    // A plan her hospital already set is kept.
     String? plan;
-    if (_selected == 'new' || _selected == 'deciding') plan = 'undecided';
-    if (_selected == 'later') plan = 'later';
+    if (s.reconPlan.isEmpty) {
+      if (_selected == 'new' || _selected == 'deciding') plan = 'undecided';
+      if (_selected == 'later') plan = 'later';
+    }
     final needsPlan = plan == null && s.reconPlan.isEmpty;
     s.updateJourney(carePath: 'surgery', stage: _selected, plan: plan);
     context.go(needsPlan ? '/journey/plan' : '/');
@@ -51,7 +57,10 @@ class _JourneyStageScreenState extends State<JourneyStageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final hasName = UserSession().supabasePatientId == null;
+    final session = UserSession();
+    // Ask for a name only if we do not have one yet.
+    final hasName = session.supabasePatientId == null && session.name == 'Nadia';
+    final hospital = session.hospitalName;
     return Scaffold(
       backgroundColor: RColors.sand50,
       body: SafeArea(
@@ -68,6 +77,15 @@ class _JourneyStageScreenState extends State<JourneyStageScreen> {
                   style: RText.h1,
                 ),
                 const SizedBox(height: 8),
+                if (hospital.isNotEmpty) ...[
+                  Text(
+                    Tr.t(context, 'أعدّ لك فريقك في $hospital هذه الرحلة.',
+                        'Your care team at $hospital set up this journey for you.'),
+                    style: RText.body.copyWith(
+                        color: RColors.teal700, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 6),
+                ],
                 Text(
                   Tr.t(
                     context,

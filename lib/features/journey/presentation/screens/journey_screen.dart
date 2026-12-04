@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/config/env.dart';
 import '../../../../core/content/journey_plans.dart';
@@ -63,7 +64,8 @@ class JourneyScreen extends StatelessWidget {
                     ),
                   ),
                 ]),
-                const SizedBox(height: 8),
+                _dateRow(context, session),
+                const SizedBox(height: 4),
                 for (var i = 0; i < plan.steps.length; i++)
                   _StepRow(
                     step: plan.steps[i],
@@ -89,6 +91,35 @@ class JourneyScreen extends StatelessWidget {
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget _dateRow(BuildContext context, UserSession s) {
+    final d = s.surgeryDate;
+    return InkWell(
+      onTap: () async {
+        final now = DateTime.now();
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: d ?? now,
+          firstDate: DateTime(now.year - 1),
+          lastDate: DateTime(now.year + 3),
+        );
+        if (picked != null) s.updateJourney(surgeryDate: picked);
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(children: [
+          const Icon(Icons.event_rounded, size: 18, color: RColors.teal700),
+          const SizedBox(width: 8),
+          Text(
+            d == null
+                ? Tr.t(context, 'حدّدي موعد جراحتك', 'Set my surgery date')
+                : '${Tr.t(context, 'جراحتك', 'Surgery')}: ${DateFormat('d MMM yyyy').format(d)}',
+            style: RText.small.copyWith(fontWeight: FontWeight.w600, color: RColors.teal700),
+          ),
+        ]),
       ),
     );
   }

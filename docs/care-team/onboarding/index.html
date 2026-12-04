@@ -491,6 +491,24 @@
             <option value="">Chemotherapy (default)</option>
             <option value="surgery">Surgery: mastectomy and reconstruction</option>
           </select>
+          <div class="field-hint">
+            For surgery patients, protocol and cycle start are not needed. Skip them
+          </div>
+        </div>
+        <div class="field">
+          <label>Reconstruction plan <span class="opt">surgery path only</span></label>
+          <select id="recon-plan">
+            <option value="">Not set: the patient chooses</option>
+            <option value="implant">Mastectomy with implant, same time</option>
+            <option value="diep">Mastectomy with DIEP flap, same time</option>
+            <option value="later">Mastectomy now, reconstruction later</option>
+            <option value="none">Mastectomy without reconstruction</option>
+            <option value="undecided">Not decided yet</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Surgery date <span class="opt">surgery path only, optional</span></label>
+          <input type="date" id="surgery-date">
         </div>
       </div>
     </div>

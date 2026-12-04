@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/content/journey_plans.dart';
 import '../../../../core/utils/tr.dart';
@@ -7,6 +8,7 @@ import '../../../../core/utils/user_session.dart';
 import '../../../../core/widgets/journey_widgets.dart';
 import '../../../../theme/rehlah_theme.dart';
 import 'journey_screen.dart';
+import 'my_summary_screen.dart' show ratedPriorities;
 
 /// Home for patients on the surgery journey. What it shows depends on the
 /// stage the patient chose when she started.
@@ -76,10 +78,20 @@ class JourneyHomeScreen extends StatelessWidget {
             ),
           ]),
         ),
+        if (s.hospitalName.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+            child: Text(
+              Tr.t(context, 'فريق رعايتك في ${s.hospitalName}',
+                  'Your care team at ${s.hospitalName}'),
+              style: RText.small.copyWith(color: RColors.sand500),
+            ),
+          ),
         JComfort(
           headline: Tr.t(context, _hero[stage]![1], _hero[stage]![0]),
           body: Tr.isAr(context) ? '' : _heroSub[stage]!,
         ),
+        ..._surgeryCountdown(context, s),
         if (showDecision) _decisionCard(context, s),
         JCard(
           onTap: () => context.push('/journey/steps'),
@@ -97,9 +109,64 @@ class JourneyHomeScreen extends StatelessWidget {
                 style: RText.small.copyWith(fontWeight: FontWeight.w600, color: RColors.teal700)),
           ]),
         ),
+        ..._priorities(context, s),
         ..._tools(context, s, stage),
       ],
     );
+  }
+
+  /// "Your surgery: 12 Jan 2027, in 9 days". Only before the day.
+  List<Widget> _surgeryCountdown(BuildContext context, UserSession s) {
+    final d = s.surgeryDate;
+    if (d == null) return const [];
+    final today = DateTime.now();
+    final days = d.difference(DateTime(today.year, today.month, today.day)).inDays;
+    if (days < 0) return const [];
+    final when = days == 0
+        ? Tr.t(context, 'اليوم', 'today')
+        : days == 1
+            ? Tr.t(context, 'غداً', 'tomorrow')
+            : Tr.t(context, 'بعد $days يوماً', 'in $days days');
+    return [
+      JCard(
+        child: Row(children: [
+          const Icon(Icons.event_rounded, color: RColors.teal700),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(Tr.t(context, 'جراحتك', 'Your surgery'),
+                  style: RText.small.copyWith(color: RColors.sand500)),
+              Text('${DateFormat('d MMM yyyy').format(d)} · $when',
+                  style: RText.body.copyWith(fontWeight: FontWeight.w700)),
+            ]),
+          ),
+        ]),
+      ),
+    ];
+  }
+
+  /// Her own words back to her: the two priorities she rated highest.
+  List<Widget> _priorities(BuildContext context, UserSession s) {
+    final top = ratedPriorities(s.priorities).take(2).toList();
+    if (top.isEmpty) return const [];
+    return [
+      JCard(
+        onTap: () => context.push('/journey/summary'),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(Tr.t(context, 'ما يهمك أكثر', 'WHAT MATTERS MOST TO YOU'),
+              style: RText.eyebrow),
+          const SizedBox(height: 6),
+          for (final e in top)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Text('• ${e.key.title}', style: RText.body),
+            ),
+          const SizedBox(height: 6),
+          Text(Tr.t(context, 'شاهدي أسئلتك لجراحك', 'See your questions for your surgeon'),
+              style: RText.small.copyWith(fontWeight: FontWeight.w600, color: RColors.teal700)),
+        ]),
+      ),
+    ];
   }
 
   Widget _decisionCard(BuildContext context, UserSession s) {

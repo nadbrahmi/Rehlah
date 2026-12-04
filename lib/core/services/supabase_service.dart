@@ -288,6 +288,10 @@ class SupabaseService {
     if (((data['care_path'] as String?) ?? '') == 'surgery') {
       session.carePath = 'surgery';
     }
+    final sd = DateTime.tryParse((data['surgery_date'] as String?) ?? '');
+    if (sd != null && session.surgeryDate == null) {
+      session.surgeryDate = DateTime(sd.year, sd.month, sd.day);
+    }
     if (session.journeyStage.isEmpty) {
       session.journeyStage = ((data['journey_stage'] as String?) ?? '').trim();
     }

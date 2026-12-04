@@ -109,6 +109,9 @@ class UserSession extends ChangeNotifier {
   /// Step the patient marked as "I am here". -1 means: start from the stage.
   int journeyStep = -1;
 
+  /// Surgery date, set by the hospital or by the patient.
+  DateTime? surgeryDate;
+
   /// Decision priorities: id -> 0 not important, 1 somewhat, 2 very.
   /// Kept on this device only. Never sent to the server.
   Map<String, int> priorities = {};
@@ -126,6 +129,7 @@ class UserSession extends ChangeNotifier {
         'stage': journeyStage,
         'plan': reconPlan,
         'step': journeyStep,
+        'surgeryDate': surgeryDate?.toIso8601String().substring(0, 10),
         'priorities': priorities,
         'done': journeyDone.toList(),
       });
@@ -138,6 +142,8 @@ class UserSession extends ChangeNotifier {
       if (s('stage').isNotEmpty) journeyStage = s('stage');
       if (s('plan').isNotEmpty) reconPlan = s('plan');
       journeyStep = (m['step'] as num?)?.toInt() ?? -1;
+      final sd = DateTime.tryParse((m['surgeryDate'] as String?) ?? '');
+      if (sd != null) surgeryDate = sd;
       priorities = ((m['priorities'] as Map?) ?? {})
           .map((k, v) => MapEntry(k.toString(), (v as num).toInt()));
       journeyDone =
@@ -161,7 +167,14 @@ class UserSession extends ChangeNotifier {
     String? plan,
     int? step,
     Map<String, int>? priorities,
+    DateTime? surgeryDate,
+    bool clearSurgeryDate = false,
   }) {
+    if (surgeryDate != null) {
+      this.surgeryDate =
+          DateTime(surgeryDate.year, surgeryDate.month, surgeryDate.day);
+    }
+    if (clearSurgeryDate) this.surgeryDate = null;
     if (carePath != null) this.carePath = carePath;
     if (stage != null) journeyStage = stage;
     if (plan != null && plan != reconPlan) {

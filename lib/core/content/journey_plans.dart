@@ -184,6 +184,28 @@ class JourneyPlans {
     ),
   ];
 
+  /// Manual onboarding asks "has your team told you that you need a
+  /// mastectomy?" only for breast cancer patients at these early stages.
+  static bool askMastectomy(String cancerType, String phase) =>
+      cancerType == 'Breast' &&
+      (phase == 'Just diagnosed' ||
+          phase == 'Awaiting treatment plan' ||
+          phase == 'Post-surgery recovery');
+
+  /// The stage that matches what she said in manual onboarding.
+  static String stageForPhase(String phase) {
+    switch (phase) {
+      case 'Just diagnosed':
+        return 'new';
+      case 'Awaiting treatment plan':
+        return 'deciding';
+      case 'Post-surgery recovery':
+        return 'recovering';
+      default:
+        return '';
+    }
+  }
+
   static ReconPlan? byId(String id) {
     for (final p in plans) {
       if (p.id == id) return p;

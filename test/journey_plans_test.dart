@@ -92,6 +92,24 @@ void main() {
     });
   });
 
+  group('Who is offered the surgery journey in manual setup', () {
+    test('only breast cancer patients at early stages are asked', () {
+      expect(JourneyPlans.askMastectomy('Breast', 'Just diagnosed'), isTrue);
+      expect(JourneyPlans.askMastectomy('Breast', 'Awaiting treatment plan'), isTrue);
+      expect(JourneyPlans.askMastectomy('Breast', 'Post-surgery recovery'), isTrue);
+      expect(JourneyPlans.askMastectomy('Breast', 'In chemotherapy'), isFalse);
+      expect(JourneyPlans.askMastectomy('Breast', 'Monitoring / surveillance'), isFalse);
+      expect(JourneyPlans.askMastectomy('Lung', 'Just diagnosed'), isFalse);
+    });
+
+    test('her answer picks the matching starting stage', () {
+      expect(JourneyPlans.stageForPhase('Just diagnosed'), 'new');
+      expect(JourneyPlans.stageForPhase('Awaiting treatment plan'), 'deciding');
+      expect(JourneyPlans.stageForPhase('Post-surgery recovery'), 'recovering');
+      expect(JourneyPlans.stageForPhase('In chemotherapy'), '');
+    });
+  });
+
   group('My summary', () {
     test('lists only rated priorities, most important first', () {
       final r = ratedPriorities({
@@ -134,6 +152,17 @@ void main() {
       expect(s.journeyStep, 2);
       expect(s.priorities, {'fewer_ops': 2});
       expect(s.journeyDone, {'learn'});
+    });
+
+    test('keeps the surgery date', () {
+      final s = UserSession();
+      s.updateJourney(surgeryDate: DateTime(2027, 1, 12, 15, 30));
+      final raw = s.journeyProfileJson();
+      s.surgeryDate = null;
+      s.applyJourneyProfileJson(raw);
+      expect(s.surgeryDate, DateTime(2027, 1, 12));
+      s.updateJourney(clearSurgeryDate: true);
+      expect(s.surgeryDate, isNull);
     });
 
     test('bad data is ignored, not a crash', () {
