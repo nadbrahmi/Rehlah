@@ -61,6 +61,65 @@ jobs:
           cd site
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add docs/preview
+          # .gitignore skips files named env, so force-add the preview folder
+          git add -f docs/preview
           git commit -m "Preview build from ${{ github.ref_name }}" || echo "No changes"
           git push origin main
+
+  # Opens the built app in Chromium and WebKit (Safari's engine) and reports
+  # console errors, so a blank page can be diagnosed without a device.
+  smoke:
+    if: github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: |
+          cp docs/app/assets/env env
+          echo "SHOW_DRAFT_CONTENT=true" >> env
+          flutter pub get
+          flutter build web --release --base-href "/"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install a headless browser
+        run: |
+          mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright >/dev/null
+          npx playwright install --with-deps chromium webkit
+      - name: Open the app and report errors
+        run: |
+          (cd build/web && python3 -m http.server 8080 >/dev/null 2>&1 &)
+          sleep 2
+          cat > /tmp/pw/smoke.js <<'JS'
+          const pw = require('playwright');
+          (async () => {
+            for (const name of ['chromium', 'webkit']) {
+              const b = await pw[name].launch();
+              const page = await b.newPage({ viewport: { width: 820, height: 1180 } });
+              const msgs = [];
+              page.on('console', m => msgs.push('console.' + m.type() + ': ' + m.text()));
+              page.on('pageerror', e => msgs.push('pageerror: ' + e.message));
+              page.on('requestfailed', r => msgs.push('requestfailed: ' + r.url() + ' ' + (r.failure() || {}).errorText));
+              page.on('response', r => { if (r.status() >= 400) msgs.push('http ' + r.status() + ': ' + r.url()); });
+              await page.goto('http://localhost:8080/');
+              await page.waitForTimeout(20000);
+              const glass = await page.evaluate(() => !!document.querySelector('flt-glass-pane'));
+              await page.screenshot({ path: '/tmp/pw/shot-' + name + '.png' });
+              console.log('::group::' + name + ' glassPane=' + glass);
+              msgs.slice(0, 40).forEach(m => console.log(m));
+              console.log('::endgroup::');
+              console.log('::notice title=' + name + '::glassPane=' + glass + ' ; ' + msgs.slice(0, 6).join(' | ').replace(/\n/g, ' ').slice(0, 900));
+              await b.close();
+            }
+          })();
+          JS
+          cd /tmp/pw && node smoke.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: /tmp/pw/shot-*.png
