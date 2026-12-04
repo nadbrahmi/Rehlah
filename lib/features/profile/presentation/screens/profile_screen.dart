@@ -68,7 +68,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ...AppConfig.treatmentPhases.map((p) => GestureDetector(
             onTap: () {
               setState(() => _session.treatmentPhase = p.$1);
-              Navigator.pop(context);
+              Navigator.of(context, rootNavigator: true).pop();
             },
             child: Container(
               margin: const EdgeInsets.only(bottom: 7),
@@ -144,7 +144,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onTap: () {
                 final name = controller.text.trim();
                 if (name.isNotEmpty) setState(() => _session.name = name);
-                Navigator.pop(context);
+                Navigator.of(context, rootNavigator: true).pop();
               },
               child: Container(
                 width: double.infinity,
@@ -181,7 +181,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _session.dayInCycle = day;
             _session.cycleDaySetByUser = true;
           });
-          Navigator.pop(context);
+          Navigator.of(context, rootNavigator: true).pop();
         },
       ))),
     );
@@ -200,7 +200,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         maxCycle: _maxCycle,
         onSelected: (cycle) {
           setState(() => _session.currentCycle = cycle);
-          Navigator.pop(context);
+          Navigator.of(context, rootNavigator: true).pop();
         },
       ))),
     );
@@ -223,7 +223,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _session.isTaxolPhase = isTaxol;
             if (_session.dayInCycle > _maxDay) _session.dayInCycle = 1;
           });
-          Navigator.pop(context);
+          Navigator.of(context, rootNavigator: true).pop();
         },
       ))),
     );
@@ -260,7 +260,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               .map((opt) => GestureDetector(
             onTap: () {
               setState(() => _session.language = opt.$1);
-              Navigator.pop(context);
+              Navigator.of(context, rootNavigator: true).pop();
             },
             child: Container(
               margin: const EdgeInsets.only(bottom: 8),
@@ -320,7 +320,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ].map((opt) => GestureDetector(
             onTap: () {
               setState(() => _session.menstrualStatus = opt.$1);
-              Navigator.pop(context);
+              Navigator.of(context, rootNavigator: true).pop();
             },
             child: Container(
               margin: const EdgeInsets.only(bottom: 7),
@@ -397,7 +397,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             GestureDetector(
               onTap: () {
                 setState(() => _session.cycleLength = length);
-                Navigator.pop(context);
+                Navigator.of(context, rootNavigator: true).pop();
               },
               child: Container(
                 width: double.infinity,

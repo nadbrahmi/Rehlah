@@ -412,7 +412,6 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
     showModalBottomSheet(
       context: context,
-      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(

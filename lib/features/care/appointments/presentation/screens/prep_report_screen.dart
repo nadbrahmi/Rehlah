@@ -29,7 +29,6 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
   void _showShareSheet() {
     showModalBottomSheet(
       context: context,
-      useRootNavigator: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),

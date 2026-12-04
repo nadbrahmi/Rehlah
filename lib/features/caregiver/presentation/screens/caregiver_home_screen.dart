@@ -404,7 +404,6 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
   void _showDisconnectSheet() {
     showModalBottomSheet(
       context: context,
-      useRootNavigator: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24))),

@@ -497,7 +497,6 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
 
     showModalBottomSheet(
       context: context,
-      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(

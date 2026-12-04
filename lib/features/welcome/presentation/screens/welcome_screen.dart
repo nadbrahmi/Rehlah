@@ -109,7 +109,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     String? error;
     showModalBottomSheet(
       context: context,
-      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
@@ -578,7 +577,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   void _showTestCodes(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      useRootNavigator: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24))),

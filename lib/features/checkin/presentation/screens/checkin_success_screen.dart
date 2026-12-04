@@ -231,7 +231,6 @@ class CheckInSuccessScreen extends StatelessWidget {
     final ctrl = TextEditingController(text: session.checkInNote);
     showModalBottomSheet(
       context: context,
-      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
