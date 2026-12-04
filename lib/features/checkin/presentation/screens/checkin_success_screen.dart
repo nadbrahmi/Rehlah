@@ -109,11 +109,10 @@ class CheckInSuccessScreen extends StatelessWidget {
   }
 
   Widget _streakPill(int streak) {
+    final week = UserSession().checkInsThisWeek;
     final label = streak == 1
         ? '🌱 First check-in'
-        : streak >= 30
-            ? '🏆 $streak days'
-            : '🔥 $streak-day streak';
+        : '✓ $week check-in${week == 1 ? '' : 's'} this week';
     return Container(
       height: 22,
       padding: const EdgeInsets.symmetric(horizontal: 8),

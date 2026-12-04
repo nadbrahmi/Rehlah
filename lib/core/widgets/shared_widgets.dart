@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../config/env.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../theme/rehlah_theme.dart';
@@ -630,9 +631,13 @@ class _AppBottomNavState extends State<AppBottomNav> {
                     ),
                     const Expanded(child: SizedBox()), // FAB spacer
                     _NavItem(
-                      icon: Icons.people_outline_rounded,
-                      activeIcon: Icons.people_rounded,
-                      label: 'Connect',
+                      icon: Env.betaLean
+                          ? Icons.help_outline_rounded
+                          : Icons.people_outline_rounded,
+                      activeIcon: Env.betaLean
+                          ? Icons.help_rounded
+                          : Icons.people_rounded,
+                      label: Env.betaLean ? 'Help' : 'Connect',
                       active: widget.currentIndex == 3,
                       onTap: () => widget.onTap(3),
                     ),

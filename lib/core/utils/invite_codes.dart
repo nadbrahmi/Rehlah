@@ -206,7 +206,7 @@ class InviteCodes {
     }
     // Init default medications based on phase
     s.initDefaultMedications();
-    s.initDefaultLabs();
+    s.initDefaultLabs(demo: true);
     s.initDefaultAppointments();
     // Simulate 25 doses of Tamoxifen taken (pack of 30 → 5 remaining → low)
     if (s.isMonitoring) {
