@@ -55,17 +55,19 @@ jobs:
             page.on('pageerror', e => errs.push('pageerror: ' + e.message));
             page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
             await page.goto('http://localhost:8080/Rehlah/preview/#/profile');
-            await page.waitForTimeout(12000);
-            await page.evaluate(() => document.querySelector('flt-semantic-placeholder')?.click());
-            await page.waitForTimeout(2500);
-            note('1 profile', (await texts(page)).join(' | '));
+            await page.waitForTimeout(25000);
+            note('placeholder', await page.locator('flt-semantic-placeholder').count());
+            try { await page.locator('flt-semantic-placeholder').click({ force: true, timeout: 5000 }); } catch (e) { note('placeholder click failed', e.message); }
+            await page.waitForTimeout(4000);
+            note('semantics count', await page.locator('flt-semantics').count());
+            note('1 profile', 'T:' + (await texts(page)).join(' | '));
             note('click Protocol', await click(page, 'Protocol'));
-            note('2 sheet', (await texts(page)).join(' | '));
+            note('2 sheet', 'T:' + (await texts(page)).join(' | '));
             note('click TC', await click(page, 'TC'));
             note('click Save', await click(page, 'Save changes'));
-            note('3 after save', (await texts(page)).join(' | '));
+            note('3 after save', 'T:' + (await texts(page)).join(' | '));
             note('url', page.url());
-            note('errors', errs.join(' ;; '));
+            note('errors', 'E:' + errs.join(' ;; '));
             await b.close();
           })();
           JS
