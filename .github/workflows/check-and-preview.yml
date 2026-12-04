@@ -1,0 +1,66 @@
+name: Check and preview
+
+# 1. Every push to a feature branch and every pull request: analyze and test.
+#    The result shows on the pull request, so no laptop is needed.
+# 2. Run by hand ("Run workflow", pick a branch): builds the web app with draft
+#    content switched on and puts it at https://nadbrahmi.github.io/Rehlah/preview/
+#    It never touches the live app at /Rehlah/app/.
+
+on:
+  push:
+    branches: ['feature/**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      # The app loads an asset file named "env". An empty one is enough here.
+      - run: touch env
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+
+  preview:
+    if: github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build the web app with draft content on
+        working-directory: src
+        run: |
+          # The live site already publishes this file, so it holds nothing secret.
+          cp docs/app/assets/env env
+          echo "SHOW_DRAFT_CONTENT=true" >> env
+          flutter pub get
+          flutter build web --release --base-href "/Rehlah/preview/"
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+      - name: Publish the preview next to the live app
+        run: |
+          rm -rf site/docs/preview
+          mkdir -p site/docs/preview
+          cp -r src/build/web/. site/docs/preview/
+          cd site
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add docs/preview
+          git commit -m "Preview build from ${{ github.ref_name }}" || echo "No changes"
+          git push origin main
