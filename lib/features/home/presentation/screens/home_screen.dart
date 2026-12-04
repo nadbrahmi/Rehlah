@@ -57,6 +57,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         child: CustomScrollView(slivers: [
           SliverToBoxAdapter(child: _buildHeader(context, session)),
           SliverToBoxAdapter(child: _buildPhaseBanner(session, isInChemo, isMonitoring)),
+          if (session.isWaitingForPlan) ...[
+            if (session.surgeryJourneyActive)
+              const SliverToBoxAdapter(child: GuideVideoRow()),
+            SliverToBoxAdapter(child: _buildHeroCard(context, session)),
+            if (session.hasHighAlertToday)
+              SliverToBoxAdapter(child: _buildHighAlertBanner(context)),
+            SliverToBoxAdapter(child: _buildCallCareTeam(context, session)),
+            const SliverToBoxAdapter(child: SizedBox(height: 120)),
+          ] else ...[
           if (session.surgeryJourneyActive)
             const SliverToBoxAdapter(child: JourneyNextStepCard()),
           SliverToBoxAdapter(child: _buildHeroCard(context, session)),
@@ -88,6 +97,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           SliverToBoxAdapter(child: _buildCareTeamSection(context, session)),
           SliverToBoxAdapter(child: _buildCallCareTeam(context, session)),
           const SliverToBoxAdapter(child: SizedBox(height: 120)),
+          ],
         ]),
       ),
     );

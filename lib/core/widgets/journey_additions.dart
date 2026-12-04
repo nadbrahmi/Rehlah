@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../config/env.dart';
+import '../content/guide_videos.dart';
 import '../content/journey_plans.dart';
 import '../content/what_to_expect_content.dart' show ContentStatus;
 import '../utils/tr.dart';
@@ -376,4 +377,62 @@ class _StepRow extends StatelessWidget {
         decoration: BoxDecoration(shape: BoxShape.circle, color: bg),
         child: Center(child: icon),
       );
+}
+
+/// Row of short guides. Tap a tile to watch.
+class GuideVideoRow extends StatelessWidget {
+  const GuideVideoRow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ar = Tr.isAr(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(ar ? 'شاهدي' : 'WATCH', style: RText.eyebrow),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 112,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (final v in GuideVideos.all)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 10),
+                  child: InkWell(
+                    borderRadius: RRadius.mdBR,
+                    onTap: () => context.push('/journey/video/${v.id}'),
+                    child: Container(
+                      width: 150,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: RColors.surface,
+                        borderRadius: RRadius.mdBR,
+                        border: Border.all(color: RColors.sand200),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.play_circle_fill,
+                              size: 32, color: RColors.teal700),
+                          const Spacer(),
+                          Text(ar ? v.titleAr : v.titleEn,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: RText.small
+                                  .copyWith(fontWeight: FontWeight.w600)),
+                          Text('${(v.seconds / 60).ceil()} min',
+                              style: RText.small
+                                  .copyWith(color: RColors.sand500)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ]),
+    );
+  }
 }

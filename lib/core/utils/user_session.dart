@@ -484,6 +484,11 @@ class UserSession extends ChangeNotifier {
   /// never resets anything.
   int get checkInsThisWeek => last7Days.where((d) => d.hasData).length;
 
+  /// Still waiting for a treatment plan: show a very short Home.
+  bool get isWaitingForPlan =>
+      treatmentPhase == 'Just diagnosed' ||
+      treatmentPhase == 'Awaiting treatment plan';
+
   int get streak {
     if (_history.isEmpty) return 0;
     int count = 0;
