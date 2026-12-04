@@ -121,6 +121,12 @@ class UserSession extends ChangeNotifier {
   /// specialists).
   Set<String> journeyDone = {};
 
+  /// Medication tracking starts once treatment starts. Before that
+  /// (just diagnosed, awaiting a plan) there is nothing to take or track.
+  bool get showsMedications =>
+      treatmentPhase != 'Just diagnosed' &&
+      treatmentPhase != 'Awaiting treatment plan';
+
   bool get isSurgeryPath => carePath == 'surgery';
 
   /// True when the extra surgery cards and plan appear inside the existing

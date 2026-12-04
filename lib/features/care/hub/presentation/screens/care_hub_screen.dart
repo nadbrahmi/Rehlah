@@ -107,6 +107,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
               _hero(),
               _sectionHead('Track'),
               const SizedBox(height: 8),
+              if (_session.showsMedications)
               _toolRow(
                 iconBg: RColors.sage100, iconFg: RColors.sage700,
                 icon: Icons.medication_rounded,

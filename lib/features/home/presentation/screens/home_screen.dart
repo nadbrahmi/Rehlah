@@ -362,6 +362,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
       child: Row(children: [
+        if (session.showsMedications) ...[
         Expanded(
           child: GestureDetector(
             onTap: () => context.push('/care/medications'),
@@ -426,6 +427,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
         ),
         const SizedBox(width: 10),
+        ],
         Expanded(
           child: GestureDetector(
             onTap: () => context.push('/vitals'),
