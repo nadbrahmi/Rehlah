@@ -120,7 +120,7 @@ async function _submitToSupabase(code) {
   const coordEmail  = document.getElementById('coord-email')?.value  || ''
   const carePhone   = (document.getElementById('care-phone')?.value || '').trim()
   const hospitalName = (document.getElementById('hospital-name')?.value || '').trim()
-  const treatmentPhase = (document.getElementById('treatment-phase')?.value || '').trim()
+  const carePath = (document.getElementById('care-path')?.value || '').trim()
 
   const { data: patient, error } = await supabaseClient
     .from('patients')
@@ -139,7 +139,7 @@ async function _submitToSupabase(code) {
       ...(carePhone ? { care_team_phone: carePhone } : {}),
       // Only sent when filled in, so onboarding keeps working until migration 006 is applied.
       ...(hospitalName ? { hospital_name: hospitalName } : {}),
-      ...(treatmentPhase ? { treatment_phase: treatmentPhase } : {}),
+      ...(carePath ? { care_path: carePath } : {}),
       patient_phone:     phoneRaw ? `+971${phoneRaw.replace(/\D/g, '')}` : null,
       patient_email:     patientEmail || null,
     })

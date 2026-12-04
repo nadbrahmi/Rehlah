@@ -1,9 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rehlah/core/content/journey_stages.dart';
 import 'package:rehlah/core/content/surgery_guide_content.dart';
 import 'package:rehlah/core/content/what_to_expect_content.dart'
     show ContentStatus;
-import 'package:rehlah/core/utils/models.dart' show AppConfig;
 
 List<String> _allText(SurgeryGuidePack p) => [
       ...p.intro,
@@ -57,21 +55,6 @@ void main() {
           expect(t.contains('['), isFalse, reason: t);
         }
       }
-    });
-  });
-
-  group('Journey stages', () {
-    test('every stage matches an existing treatment phase', () {
-      for (final s in JourneyStages.all) {
-        expect(AppConfig.phaseNames, contains(s.phase), reason: s.phase);
-      }
-    });
-
-    test('finds the stage index and returns -1 for unknown phases', () {
-      expect(JourneyStages.indexOf('Just diagnosed'), 0);
-      expect(JourneyStages.indexOf('Monitoring / surveillance'),
-          JourneyStages.all.length - 1);
-      expect(JourneyStages.indexOf('Something else'), -1);
     });
   });
 }

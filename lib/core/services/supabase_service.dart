@@ -283,6 +283,17 @@ class SupabaseService {
     session.supabasePatientId = data['id'] as String?;
     session.careTeamPhone = (data['care_team_phone'] as String?) ?? '';
     session.hospitalName = ((data['hospital_name'] as String?) ?? '').trim();
+    // Surgery journey: the hospital sets the care path; the patient's own
+    // stage and plan on this device win over what the server holds.
+    if (((data['care_path'] as String?) ?? '') == 'surgery') {
+      session.carePath = 'surgery';
+    }
+    if (session.journeyStage.isEmpty) {
+      session.journeyStage = ((data['journey_stage'] as String?) ?? '').trim();
+    }
+    if (session.reconPlan.isEmpty) {
+      session.reconPlan = ((data['recon_plan'] as String?) ?? '').trim();
+    }
     // AC-T: assumed 4 AC cycles, then the Taxol block (confirm with the advisor).
     // Without this the session default (Taxol) applied to every AC-T patient.
     session.isTaxolPhase =

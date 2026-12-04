@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'models.dart';
 import 'protocols.dart';
+import '../services/journey_service.dart';
 
 // ── Check-in record ───────────────────────────────────────────────────────────
 class CheckInRecord {
@@ -97,6 +98,100 @@ class UserSession extends ChangeNotifier {
   String careTeamPhone = '';
   /// Name of the patient's hospital, set by the hospital at onboarding.
   String hospitalName = '';
+
+  // ── Surgery journey (mastectomy and reconstruction) ───────────────────────
+  /// 'surgery' when the patient follows the mastectomy and reconstruction
+  /// journey. Empty for the chemotherapy app.
+  String carePath = '';
+  String journeyStage = '';
+  String reconPlan = '';
+
+  /// Step the patient marked as "I am here". -1 means: start from the stage.
+  int journeyStep = -1;
+
+  /// Decision priorities: id -> 0 not important, 1 somewhat, 2 very.
+  /// Kept on this device only. Never sent to the server.
+  Map<String, int> priorities = {};
+
+  /// Decision-path items the patient has visited (learn, priorities, summary,
+  /// specialists).
+  Set<String> journeyDone = {};
+
+  bool get isSurgeryPath => carePath == 'surgery';
+
+  static const _kJourneyProfile = 'rehlah_journey_profile';
+
+  String journeyProfileJson() => jsonEncode({
+        'carePath': carePath,
+        'stage': journeyStage,
+        'plan': reconPlan,
+        'step': journeyStep,
+        'priorities': priorities,
+        'done': journeyDone.toList(),
+      });
+
+  void applyJourneyProfileJson(String raw) {
+    try {
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      String s(String k) => (m[k] as String?) ?? '';
+      if (s('carePath').isNotEmpty) carePath = s('carePath');
+      if (s('stage').isNotEmpty) journeyStage = s('stage');
+      if (s('plan').isNotEmpty) reconPlan = s('plan');
+      journeyStep = (m['step'] as num?)?.toInt() ?? -1;
+      priorities = ((m['priorities'] as Map?) ?? {})
+          .map((k, v) => MapEntry(k.toString(), (v as num).toInt()));
+      journeyDone =
+          ((m['done'] as List?) ?? []).map((e) => e.toString()).toSet();
+    } catch (_) {}
+  }
+
+  Future<void> loadJourneyProfile() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_kJourneyProfile);
+      if (raw != null) applyJourneyProfileJson(raw);
+    } catch (_) {}
+  }
+
+  /// Changes the journey profile, saves it on this device, and sends the stage
+  /// and plan (not the priorities) to the server when the patient has an id.
+  void updateJourney({
+    String? carePath,
+    String? stage,
+    String? plan,
+    int? step,
+    Map<String, int>? priorities,
+  }) {
+    if (carePath != null) this.carePath = carePath;
+    if (stage != null) journeyStage = stage;
+    if (plan != null && plan != reconPlan) {
+      reconPlan = plan;
+      journeyStep = -1; // a new plan starts from its stage
+    }
+    if (step != null) journeyStep = step;
+    if (priorities != null) this.priorities = Map.of(priorities);
+    notifyListeners();
+    _saveJourney();
+  }
+
+  void markJourneyDone(String id) {
+    if (journeyDone.add(id)) {
+      notifyListeners();
+      _saveJourney();
+    }
+  }
+
+  Future<void> _saveJourney() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_kJourneyProfile, journeyProfileJson());
+    } catch (_) {}
+    final id = supabasePatientId;
+    if (id != null && journeyStage.isNotEmpty) {
+      await JourneyService.saveProfile(
+          patientId: id, stage: journeyStage, plan: reconPlan);
+    }
+  }
   DateTime? cycleStartDate;
 
   // ── Local persistence keys ─────────────────────────────────────────────────

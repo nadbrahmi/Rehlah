@@ -141,4 +141,20 @@ class JourneyService {
       return false;
     }
   }
+
+  /// Saves the patient's stage and plan. Priorities are never sent.
+  static Future<bool> saveProfile({
+    required String patientId,
+    required String stage,
+    required String plan,
+  }) async {
+    if (!_available || patientId.isEmpty) return false;
+    try {
+      final r = await Supabase.instance.client.rpc('save_journey_profile',
+          params: {'p_patient_id': patientId, 'p_stage': stage, 'p_plan': plan});
+      return r == true;
+    } catch (_) {
+      return false;
+    }
+  }
 }
