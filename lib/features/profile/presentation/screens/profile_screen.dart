@@ -1065,6 +1065,12 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                 'Export all records as PDF', RColors.sand100, RColors.sand700),
               _dataRow(Icons.delete_outline_rounded, 'Delete account',
                 'Removes everything permanently', RColors.clay100, RColors.clay700),
+              _dataRow(Icons.logout_rounded, 'Start over on this device',
+                'Signs you out and clears what is saved here',
+                RColors.sand100, RColors.sand700, onTap: () async {
+                  await UserSession().signOutOnDevice();
+                  if (context.mounted) context.go('/welcome');
+                }),
               const SizedBox(height: 24),
             ]),
           )),
@@ -1199,8 +1205,9 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     );
   }
 
-  Widget _dataRow(IconData icon, String title, String sub, Color bg, Color fg) {
-    return Container(
+  Widget _dataRow(IconData icon, String title, String sub, Color bg, Color fg,
+      {VoidCallback? onTap}) {
+    final row = Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
@@ -1227,5 +1234,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
         const Icon(Icons.chevron_right_rounded, color: RColors.sand300, size: 20),
       ]),
     );
+    if (onTap == null) return row;
+    return InkWell(onTap: onTap, borderRadius: RRadius.mdBR, child: row);
   }
 }

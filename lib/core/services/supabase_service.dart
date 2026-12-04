@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../utils/user_session.dart';
 import '../utils/protocols.dart';
+import '../utils/models.dart' show AppConfig;
 
 class SupabaseService {
   static const _kPatientCache   = 'rehlah_patient_data';
@@ -269,13 +270,34 @@ class SupabaseService {
     final session = UserSession();
     session.name          = (data['name'] as String?) ?? '';
     session.cancerType    = (data['diagnosis'] as String?) ?? 'Breast cancer';
-    session.treatmentPhase = 'In chemotherapy';
+    // The hospital can set the stage at onboarding. Without it, invite-code
+    // patients start in chemotherapy, as before.
+    final phaseFromDb = (data['treatment_phase'] as String?)?.trim() ?? '';
+    session.treatmentPhase = AppConfig.phaseNames.contains(phaseFromDb)
+        ? phaseFromDb
+        : 'In chemotherapy';
     session.protocol       = _protocolFromId((data['protocol_id'] as String?) ?? '');
     session.currentCycle   = (data['cycle_number'] as int?) ?? 1;
     session.totalCycles    = (data['total_cycles'] as int?) ?? 8;
     session.cycleDaySetByUser = true;
     session.supabasePatientId = data['id'] as String?;
     session.careTeamPhone = (data['care_team_phone'] as String?) ?? '';
+    session.hospitalName = ((data['hospital_name'] as String?) ?? '').trim();
+    // Surgery journey: the hospital sets the care path; the patient's own
+    // stage and plan on this device win over what the server holds.
+    if (((data['care_path'] as String?) ?? '') == 'surgery') {
+      session.carePath = 'surgery';
+    }
+    final sd = DateTime.tryParse((data['surgery_date'] as String?) ?? '');
+    if (sd != null && session.surgeryDate == null) {
+      session.surgeryDate = DateTime(sd.year, sd.month, sd.day);
+    }
+    if (session.journeyStage.isEmpty) {
+      session.journeyStage = ((data['journey_stage'] as String?) ?? '').trim();
+    }
+    if (session.reconPlan.isEmpty) {
+      session.reconPlan = ((data['recon_plan'] as String?) ?? '').trim();
+    }
     // AC-T: assumed 4 AC cycles, then the Taxol block (confirm with the advisor).
     // Without this the session default (Taxol) applied to every AC-T patient.
     session.isTaxolPhase =

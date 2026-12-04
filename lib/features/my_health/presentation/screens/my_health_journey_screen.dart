@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../theme/rehlah_theme.dart';
 import '../../../../core/utils/user_session.dart';
+import '../../../../core/content/journey_plans.dart';
+import '../../../journey/presentation/screens/journey_screen.dart';
 
 class MyHealthJourneyScreen extends StatelessWidget {
   const MyHealthJourneyScreen({super.key});
@@ -9,6 +11,9 @@ class MyHealthJourneyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = UserSession();
+    if (session.isSurgeryPath && JourneyContent.visible) {
+      return const JourneyScreen(showBack: false);
+    }
     return Scaffold(
       backgroundColor: RColors.sand50,
       body: SafeArea(

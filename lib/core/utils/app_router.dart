@@ -20,15 +20,33 @@ import '../../features/care/hub/presentation/screens/chemo_cycle_tracker_screen.
 import '../../features/caregiver/presentation/screens/caregiver_home_screen.dart';
 import '../../features/vitals/presentation/screens/vitals_screen.dart';
 import '../../features/vitals/presentation/screens/vitals_history_screen.dart';
+import '../../features/journey/presentation/screens/surgery_guide_screen.dart';
+import '../../features/journey/presentation/screens/specialist_directory_screen.dart';
+import '../../features/journey/presentation/screens/follow_up_calendar_screen.dart';
+import '../../features/journey/presentation/screens/journey_stage_screen.dart';
+import '../../features/journey/presentation/screens/recon_plan_screen.dart';
+import '../../features/journey/presentation/screens/journey_screen.dart';
+import '../../features/journey/presentation/screens/what_matters_screen.dart';
+import '../../features/journey/presentation/screens/my_summary_screen.dart';
+import '../../features/journey/presentation/screens/support_screen.dart';
+import '../../features/journey/presentation/screens/mastectomy_check_screen.dart';
+import '../content/journey_plans.dart';
 import 'shell_screen.dart';
 import 'user_session.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/welcome',
   redirect: (context, state) {
+    final session = UserSession();
+    final surgery = session.isSurgeryPath && JourneyContent.visible;
     if (state.matchedLocation == '/welcome' &&
-        UserSession().supabasePatientId != null) {
+        (session.supabasePatientId != null || surgery)) {
       return '/';
+    }
+    // A hospital can place a patient on the surgery journey. She starts by
+    // telling us where she is.
+    if (state.matchedLocation == '/' && surgery && session.journeyStage.isEmpty) {
+      return '/journey/stage';
     }
     return null;
   },
@@ -53,6 +71,16 @@ final appRouter = GoRouter(
     GoRoute(path: '/vitals',          builder: (c, s) => const VitalsScreen()),
     GoRoute(path: '/vitals/history',  builder: (c, s) => const VitalsHistoryScreen()),
     GoRoute(path: '/profile/privacy', builder: (c, s) => const PrivacyScreen()),
+    GoRoute(path: '/journey/check',         builder: (c, s) => const MastectomyCheckScreen()),
+    GoRoute(path: '/journey/stage',         builder: (c, s) => const JourneyStageScreen()),
+    GoRoute(path: '/journey/plan',          builder: (c, s) => const ReconPlanScreen()),
+    GoRoute(path: '/journey/steps',         builder: (c, s) => const JourneyScreen()),
+    GoRoute(path: '/journey/what-matters',  builder: (c, s) => const WhatMattersScreen()),
+    GoRoute(path: '/journey/summary',       builder: (c, s) => const MySummaryScreen()),
+    GoRoute(path: '/journey/support',       builder: (c, s) => const SupportScreen()),
+    GoRoute(path: '/journey/surgery-guide', builder: (c, s) => const SurgeryGuideScreen()),
+    GoRoute(path: '/journey/specialists',   builder: (c, s) => const SpecialistDirectoryScreen()),
+    GoRoute(path: '/journey/follow-up',     builder: (c, s) => const FollowUpCalendarScreen()),
     ShellRoute(
       builder: (context, state, child) => ShellScreen(child: child),
       routes: [
