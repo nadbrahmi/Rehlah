@@ -48,7 +48,7 @@ jobs:
           cp docs/app/assets/env env
           echo "SHOW_DRAFT_CONTENT=true" >> env
           flutter pub get
-          flutter build web --release --base-href "/Rehlah/preview/"
+          flutter build web --release --pwa-strategy=none --base-href "/Rehlah/preview/"
       - uses: actions/checkout@v4
         with:
           ref: main
@@ -82,7 +82,7 @@ jobs:
           cp docs/app/assets/env env
           echo "SHOW_DRAFT_CONTENT=true" >> env
           flutter pub get
-          flutter build web --release --base-href "/Rehlah/preview/"
+          flutter build web --release --pwa-strategy=none --base-href "/Rehlah/preview/"
           mkdir -p /tmp/site/Rehlah
           cp -r build/web /tmp/site/Rehlah/preview
       - uses: actions/setup-node@v4
