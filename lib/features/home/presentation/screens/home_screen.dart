@@ -643,6 +643,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       emoji = '⚡';
       color = RColors.saffron500;
     } else {
+      // The cycle note is chemotherapy guidance. Without chemo there is no cycle.
+      if (session.treatmentPhase != 'In chemotherapy') {
+        return const SizedBox.shrink();
+      }
       final phase = session.currentPhase;
       final note = phase.phaseNote;
       if (note.isEmpty) return const SizedBox.shrink();

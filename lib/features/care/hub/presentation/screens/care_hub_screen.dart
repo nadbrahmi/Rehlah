@@ -100,7 +100,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
             padding: const EdgeInsets.only(bottom: 120),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const SizedBox(height: 8),
-              if (!_session.surgeryJourneyActive) ...[
+              if (_session.treatmentPhase == 'In chemotherapy' || _session.isMonitoring) ...[
                 _journeyCard(),
                 const SizedBox(height: 12),
               ],
@@ -150,7 +150,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
                       color: RColors.sand300, size: 20),
                   onTap: () => context.push('/journey/surgery-guide'),
                 )
-              else
+              else if (_session.treatmentPhase == 'In chemotherapy' || _session.isMonitoring)
               _toolRow(
                 iconBg: RColors.teal100, iconFg: RColors.teal700,
                 icon: Icons.info_outline_rounded,
@@ -160,7 +160,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
                     color: RColors.sand300, size: 20),
                 onTap: () => context.push('/my-health/expect'),
               ),
-              if (!_session.isMonitoring && !_session.surgeryJourneyActive)
+              if (_session.treatmentPhase == 'In chemotherapy')
                 _toolRow(
                   iconBg: RColors.sky100, iconFg: RColors.sky500,
                   icon: Icons.calendar_view_month_rounded,
