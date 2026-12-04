@@ -3,6 +3,9 @@ name: Repro in browser
 # Opens the built app, goes to Profile, changes the protocol and taps Save,
 # then prints what is on screen and any errors. Run by hand.
 on:
+  push:
+    branches: ['feature/journey-additive']
+    paths: ['.github/workflows/repro.yml']
   workflow_dispatch:
 
 jobs:
