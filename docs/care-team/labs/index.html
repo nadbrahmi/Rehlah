@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rehlah: add blood test results</title>
+<style>
+  body{font-family:Inter,-apple-system,sans-serif;background:#F5F2FC;color:#2A2040;margin:0;padding:24px}
+  main{max-width:640px;margin:0 auto;background:#fff;border-radius:16px;padding:24px}
+  h1{font-size:22px;margin:0 0 4px} p.sub{color:#6858A0;margin:0 0 20px;font-size:14px}
+  label{display:block;font-size:13px;font-weight:600;margin:14px 0 4px}
+  input,select{width:100%;padding:10px;border:1px solid #d9d0ee;border-radius:10px;font-size:15px;box-sizing:border-box}
+  .row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:6px;align-items:end;margin-top:8px}
+  .row span{font-size:12px;color:#6858A0} .row input{padding:8px;font-size:14px}
+  button{margin-top:20px;padding:12px 20px;border:0;border-radius:999px;background:#7B5CC4;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+  #msg{margin-top:14px;font-size:14px} .ok{color:#2a8a5a} .err{color:#c0502a}
+  .note{background:#FEF2EA;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Add blood test results</h1>
+  <p class="sub">For the patient's care team. The patient sees these in the Rehlah app as "From your care team".</p>
+
+  <label for="code">Patient invite code (the one you gave at enrolment)</label>
+  <input id="code" placeholder="NAD-7291" autocomplete="off">
+
+  <label for="panel">Panel</label>
+  <select id="panel"></select>
+
+  <label for="date">Date of the blood test</label>
+  <input id="date" type="date">
+
+  <div id="rows"></div>
+
+  <div class="note">Enter the value and the reference range exactly as printed by your own lab. Rehlah shows the values and your lab's range. It does not interpret them.</div>
+
+  <button id="save">Save results</button>
+  <div id="msg" role="status"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://whafhfcbkilsnnfezxeu.supabase.co/';
+const SUPABASE_ANON_KEY = 'sb_publishable_4za9kUw2j1gdDNJgNdMcJA_GRy02mNR';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Common panels. Names and units are suggestions; the hospital's own lab range is typed in.
+const PANELS = {
+  'CBC': [['Hemoglobin','g/dL'],['Neutrophils','x10^9/L'],['Platelets','x10^9/L'],['WBC','x10^9/L']],
+  'Liver': [['ALT','U/L'],['AST','U/L'],['Bilirubin','umol/L']],
+  'Kidney': [['Creatinine','umol/L'],['Urea','mmol/L']],
+  'Other': [['Test 1',''],['Test 2',''],['Test 3','']]
+};
+const $ = id => document.getElementById(id);
+$('date').valueAsDate = new Date();
+for (const p of Object.keys(PANELS)) $('panel').add(new Option(p, p));
+
+function drawRows() {
+  const items = PANELS[$('panel').value];
+  $('rows').innerHTML = '<div class="row"><span>Test</span><span>Value</span><span>Unit</span><span>Lab min</span><span>Lab max</span></div>' +
+    items.map(([n,u],i) => `<div class="row">
+      <input id="n${i}" value="${n}"><input id="v${i}" type="number" step="any">
+      <input id="u${i}" value="${u}"><input id="lo${i}" type="number" step="any"><input id="hi${i}" type="number" step="any"></div>`).join('');
+}
+$('panel').onchange = drawRows; drawRows();
+
+function say(text, ok) { $('msg').className = ok ? 'ok' : 'err'; $('msg').textContent = text; }
+
+$('save').onclick = async () => {
+  const code = $('code').value.trim().toUpperCase();
+  if (!code) return say('Enter the invite code.', false);
+  const { data: patient, error: pe } = await db.from('patients').select('id').eq('invite_code', code).maybeSingle();
+  if (pe || !patient) return say('No patient found for that code.', false);
+
+  const items = PANELS[$('panel').value];
+  const metrics = [];
+  items.forEach((_, i) => {
+    const v = parseFloat($('v'+i).value);
+    if (Number.isNaN(v)) return;
+    const lo = parseFloat($('lo'+i).value), hi = parseFloat($('hi'+i).value);
+    if (Number.isNaN(lo) || Number.isNaN(hi)) { metrics.push(null); return; }
+    metrics.push({ name: $('n'+i).value.trim(), value: v, unit: $('u'+i).value.trim(), normal_min: lo, normal_max: hi });
+  });
+  if (metrics.length === 0) return say('Enter at least one value.', false);
+  if (metrics.includes(null)) return say('Each value needs the lab min and max.', false);
+
+  const { data: lab, error: le } = await db.from('labs')
+    .insert({ patient_id: patient.id, panel_name: $('panel').value, date: $('date').value, source: 'care_team' })
+    .select('id').single();
+  if (le) return say('Could not save: ' + le.message, false);
+  const { error: me } = await db.from('lab_metrics').insert(metrics.map(m => ({ ...m, lab_id: lab.id })));
+  if (me) return say('Saved the panel but not the values: ' + me.message, false);
+  say('Saved. The patient will see it next time she opens Rehlah.', true);
+  items.forEach((_, i) => { $('v'+i).value = ''; });
+};
+</script>
+</body>
+</html>

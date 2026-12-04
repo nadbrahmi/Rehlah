@@ -46,6 +46,7 @@ void main() async {
 
   // Surgery journey profile (stage, plan, priorities) lives on this device.
   await UserSession().loadJourneyProfile();
+  await UserSession().loadLocalLabs();
 
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,

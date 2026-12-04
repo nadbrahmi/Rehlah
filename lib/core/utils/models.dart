@@ -53,10 +53,51 @@ class LabResult {
   final List<LabMetric> metrics;
   final String? aiSummary;
 
+  /// 'care_team' (entered by the hospital) or 'patient' (entered by the patient).
+  final String source;
+  bool get byPatient => source == 'patient';
+
   const LabResult({
     required this.id, required this.panelName,
     required this.date, required this.metrics, this.aiSummary,
+    this.source = 'care_team',
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'panel': panelName,
+        'date': date.toIso8601String(),
+        'source': source,
+        'metrics': [
+          for (final m in metrics)
+            {
+              'name': m.name, 'value': m.value, 'unit': m.unit,
+              'min': m.normalMin, 'max': m.normalMax, 'prev': m.previousValue,
+            }
+        ],
+      };
+
+  static LabResult? fromJson(Map<String, dynamic> j) {
+    final d = DateTime.tryParse((j['date'] as String?) ?? '');
+    if (d == null) return null;
+    return LabResult(
+      id: (j['id'] as String?) ?? 'lab_${d.millisecondsSinceEpoch}',
+      panelName: (j['panel'] as String?) ?? 'Lab results',
+      date: d,
+      source: (j['source'] as String?) ?? 'patient',
+      metrics: [
+        for (final x in (j['metrics'] as List? ?? const []))
+          LabMetric(
+            name: (x['name'] as String?) ?? '',
+            value: (x['value'] as num?)?.toDouble() ?? 0,
+            unit: (x['unit'] as String?) ?? '',
+            normalMin: (x['min'] as num?)?.toDouble() ?? 0,
+            normalMax: (x['max'] as num?)?.toDouble() ?? 0,
+            previousValue: (x['prev'] as num?)?.toDouble(),
+          ),
+      ],
+    );
+  }
 }
 
 class LabMetric {

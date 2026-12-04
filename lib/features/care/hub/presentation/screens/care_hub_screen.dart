@@ -194,13 +194,13 @@ class _CareHubScreenState extends State<CareHubScreen> {
                 ),
               _sectionHead('Records'),
               const SizedBox(height: 8),
-              if (!Env.betaLean) _toolRow(
+              _toolRow(
                 iconBg: RColors.teal100, iconFg: RColors.teal700,
                 icon: Icons.science_outlined,
                 title: 'Lab results',
                 subtitle: _labSub,
                 trailing: _session.labs.isEmpty
-                    ? _pill('Add first', RColors.sand100, RColors.sand500)
+                    ? _pill(_session.isCareTeamLinked ? 'None yet' : 'Add first', RColors.sand100, RColors.sand500)
                     : _labsInRange
                         ? _pill('In range', RColors.sage100, RColors.sage700)
                         : _pill('Review', RColors.clay100, RColors.clay700),

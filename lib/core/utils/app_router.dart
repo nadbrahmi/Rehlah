@@ -42,7 +42,7 @@ final appRouter = GoRouter(
       return '/';
     }
     if (Env.betaLean) {
-      const out = ['/connect', '/ai-chat', '/vitals', '/care/labs',
+      const out = ['/connect', '/ai-chat', '/vitals',
           '/care/cycle-tracker', '/monitoring/cycle-tracker', '/caregiver'];
       final loc = state.matchedLocation;
       if (out.any((p) => loc == p || loc.startsWith('$p/'))) return '/';

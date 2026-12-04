@@ -813,17 +813,48 @@ class UserSession extends ChangeNotifier {
     return List.unmodifiable(sorted);
   }
 
+  /// True when the hospital enrolled this patient (she signed in with an
+  /// invite code). Her lab results then come from the care team and are
+  /// read-only. Patients who set up the app themselves keep their own.
+  bool get isCareTeamLinked => supabasePatientId != null;
+
+  static const _kLocalLabs = 'rehlah_labs_by_patient';
+
   void addLabResult(LabResult result) {
     _labs.removeWhere((l) => l.id == result.id);
     _labs.add(result);
     _saveCount++;
+    _saveLocalLabs();
     notifyListeners();
   }
 
   void removeLabResult(String id) {
     _labs.removeWhere((l) => l.id == id);
     _saveCount++;
+    _saveLocalLabs();
     notifyListeners();
+  }
+
+  /// Results the patient typed in stay on this phone only.
+  Future<void> _saveLocalLabs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final mine = _labs.where((l) => l.byPatient).map((l) => l.toJson()).toList();
+      await prefs.setString(_kLocalLabs, jsonEncode(mine));
+    } catch (_) {}
+  }
+
+  Future<void> loadLocalLabs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_kLocalLabs);
+      if (raw == null) return;
+      for (final j in jsonDecode(raw) as List) {
+        final l = LabResult.fromJson(Map<String, dynamic>.from(j as Map));
+        if (l != null && !_labs.any((x) => x.id == l.id)) _labs.add(l);
+      }
+      notifyListeners();
+    } catch (_) {}
   }
 
   /// Populate labs from Supabase rows (each row has nested `lab_metrics` list).
@@ -855,13 +886,17 @@ class UserSession extends ChangeNotifier {
         date:      date,
         metrics:   metrics,
         aiSummary: row['ai_summary'] as String?,
+        source:    (row['source'] as String?) ?? 'care_team',
       ));
     }
   }
 
-  void initDefaultLabs() {
+  /// Example results exist only for demo patients (`demo: true`). Real
+  /// patients, whether enrolled by a care team or not, never see made-up labs.
+  void initDefaultLabs({bool demo = false}) {
     if (_labsInitialized) return;
     _labsInitialized = true;
+    if (!demo) return;
     _labs.addAll([
       LabResult(
         id: 'cbc-1',
