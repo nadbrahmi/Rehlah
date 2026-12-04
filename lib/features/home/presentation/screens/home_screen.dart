@@ -267,7 +267,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             const SizedBox(height: 6),
             Text(
               [
-                if (streak > 1) '🔥 $streak day streak · ',
+                if (session.checkInsThisWeek > 0)
+                  '${session.checkInsThisWeek} check-in${session.checkInsThisWeek == 1 ? '' : 's'} this week · ',
                 if (isInChemo)
                   '${session.protocol.name} · C${session.currentCycle} · D${session.dayInCycle}'
                 else
@@ -890,8 +891,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       child: Column(children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Text('LAST 7 DAYS', style: RText.eyebrow),
-          if (streak > 1)
-            Text('🔥 $streak day streak',
+          if (session.checkInsThisWeek > 1)
+            Text('✓ ${session.checkInsThisWeek} check-ins this week',
               style: RText.small.copyWith(
                 color: RColors.sage500, fontWeight: FontWeight.w600))
           else if (session.checkedInToday)

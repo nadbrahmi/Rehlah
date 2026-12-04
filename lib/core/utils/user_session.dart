@@ -480,6 +480,10 @@ class UserSession extends ChangeNotifier {
   }
 
   /// Streak — consecutive days with check-ins
+  /// Check-ins in the last 7 days. Shown instead of a streak: a missed day
+  /// never resets anything.
+  int get checkInsThisWeek => last7Days.where((d) => d.hasData).length;
+
   int get streak {
     if (_history.isEmpty) return 0;
     int count = 0;

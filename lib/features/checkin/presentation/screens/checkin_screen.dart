@@ -148,8 +148,8 @@ class _CheckInScreenState extends State<CheckInScreen> {
               _sectionHead('Symptoms'),
               const Padding(
                 padding: EdgeInsets.fromLTRB(20, 4, 20, 0),
-                child: Text('Rate each from 0 (none) to 10 (worst)',
-                  style: TextStyle(fontSize: 11, color: RColors.sand500)),
+                child: Text('However you feel is okay. Tap the one that is closest today.',
+                  style: TextStyle(fontSize: 12, color: RColors.sand500)),
               ),
               const SizedBox(height: 10),
               ..._primarySymptoms.map((s) => _sliderRow(
@@ -356,39 +356,54 @@ class _CheckInScreenState extends State<CheckInScreen> {
                 color: val == 0 ? RColors.sand400 : color)),
           ),
         ]),
-        SliderTheme(
-          data: SliderThemeData(
-            trackHeight: 4,
-            activeTrackColor: color,
-            inactiveTrackColor: RColors.sand200,
-            thumbColor: val == 0 ? RColors.sand300 : color,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
-            overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
-            overlayColor: color.withValues(alpha: 0.12),
-          ),
-          child: Slider(
-            value: val,
-            min: 0,
-            max: 10,
-            divisions: 10,
-            onChanged: (v) {
-              if (v != val) HapticFeedback.selectionClick();
-              setState(() => _scores[key] = v);
-            },
-          ),
-        ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('0', style: TextStyle(fontSize: 9, color: RColors.sand400)),
-              Text('5', style: TextStyle(fontSize: 9, color: RColors.sand400)),
-              Text('10', style: TextStyle(fontSize: 9, color: RColors.sand400)),
-            ],
-          ),
-        ),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final step in _steps) _stepChip(key, step, val),
+        ]),
+        const SizedBox(height: 6),
       ]),
+    );
+  }
+
+  // Labelled steps. Each sets a value on the same 0 to 10 scale as before,
+  // so the alert rules are unchanged. [Advisor: confirm the values.]
+  static const _steps = <(String, String, double)>[
+    ('None', 'لا شيء', 0),
+    ('Mild', 'خفيف', 2),
+    ('Moderate', 'متوسط', 5),
+    ('Severe', 'شديد', 7),
+    ('Worst', 'الأسوأ', 9),
+  ];
+
+  Widget _stepChip(String key, (String, String, double) step, double val) {
+    final selected = _scoreLabel(val) == step.$1;
+    final color = _scoreColor(step.$3);
+    final ar = UserSession().language == 'ar';
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: step.$1,
+      child: InkWell(
+        borderRadius: RRadius.pillBR,
+        onTap: () => setState(() => _scores[key] = step.$3),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 64),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? color.withValues(alpha: 0.14) : RColors.surface,
+            borderRadius: RRadius.pillBR,
+            border: Border.all(
+                color: selected ? color : RColors.sand200,
+                width: selected ? 1.5 : 1),
+          ),
+          child: Text(ar ? step.$2 : step.$1,
+              style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? color : RColors.sand700)),
+        ),
+      ),
     );
   }
 
