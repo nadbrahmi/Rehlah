@@ -63,6 +63,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             SliverToBoxAdapter(child: _buildHeroCard(context, session)),
             if (session.hasHighAlertToday)
               SliverToBoxAdapter(child: _buildHighAlertBanner(context)),
+            SliverToBoxAdapter(child: _buildWhatToDoNow(context, session)),
             SliverToBoxAdapter(child: _buildCallCareTeam(context, session)),
             const SliverToBoxAdapter(child: SizedBox(height: 120)),
           ] else if (isInChemo) ...[
@@ -73,6 +74,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               SliverToBoxAdapter(child: _buildNadirCompact(context, session)),
             SliverToBoxAdapter(child: _buildTodayList(context, session)),
             const SliverToBoxAdapter(child: GuideVideoRow(group: 'chemo')),
+            SliverToBoxAdapter(child: _buildWhatToDoNow(context, session)),
             SliverToBoxAdapter(child: _buildCallCareTeam(context, session)),
             const SliverToBoxAdapter(child: SizedBox(height: 120)),
           ] else ...[
@@ -1231,6 +1233,37 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
           ),
       ]),
+    );
+  }
+
+  // Locked MVP: always-on, not gated behind the check-in.
+  Widget _buildWhatToDoNow(BuildContext context, UserSession session) {
+    final ar = session.language == 'ar';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Material(
+        color: RColors.saffron100,
+        borderRadius: RRadius.mdBR,
+        child: InkWell(
+          borderRadius: RRadius.mdBR,
+          onTap: () => context.push('/what-to-do-now'),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(children: [
+              const Icon(Icons.help_outline, color: RColors.clay700),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  ar ? 'ماذا أفعل الآن؟' : 'What should I do now?',
+                  style: RText.body.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: RColors.sand500),
+            ]),
+          ),
+        ),
+      ),
     );
   }
 

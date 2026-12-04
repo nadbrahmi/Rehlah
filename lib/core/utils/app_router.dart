@@ -21,6 +21,7 @@ import '../../features/caregiver/presentation/screens/caregiver_home_screen.dart
 import '../../features/vitals/presentation/screens/vitals_screen.dart';
 import '../../features/vitals/presentation/screens/vitals_history_screen.dart';
 import '../../features/journey/presentation/screens/guide_video_screen.dart';
+import '../../features/journey/presentation/screens/what_to_do_now_screen.dart';
 import '../../features/journey/presentation/screens/surgery_guide_screen.dart';
 import '../../features/journey/presentation/screens/specialist_directory_screen.dart';
 import '../../features/journey/presentation/screens/follow_up_calendar_screen.dart';
@@ -78,6 +79,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/journey/what-matters',  builder: (c, s) => const WhatMattersScreen()),
     GoRoute(path: '/journey/summary',       builder: (c, s) => const MySummaryScreen()),
     GoRoute(path: '/journey/support',       builder: (c, s) => const SupportScreen()),
+    GoRoute(path: '/what-to-do-now', builder: (c, s) => const WhatToDoNowScreen()),
     GoRoute(path: '/journey/video/:id', builder: (c, s) => GuideVideoScreen(id: s.pathParameters['id']!)),
     GoRoute(path: '/journey/surgery-guide', builder: (c, s) => const SurgeryGuideScreen()),
     GoRoute(path: '/journey/specialists',   builder: (c, s) => const SpecialistDirectoryScreen()),
