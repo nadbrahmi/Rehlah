@@ -381,7 +381,8 @@ class _StepRow extends StatelessWidget {
 
 /// Row of short guides. Tap a tile to watch.
 class GuideVideoRow extends StatelessWidget {
-  const GuideVideoRow({super.key});
+  final String group;
+  const GuideVideoRow({super.key, this.group = 'surgery'});
 
   @override
   Widget build(BuildContext context) {
@@ -396,7 +397,7 @@ class GuideVideoRow extends StatelessWidget {
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
-              for (final v in GuideVideos.all)
+              for (final v in GuideVideos.all.where((v) => v.group == group))
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: 10),
                   child: InkWell(

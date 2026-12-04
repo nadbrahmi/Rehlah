@@ -65,6 +65,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               SliverToBoxAdapter(child: _buildHighAlertBanner(context)),
             SliverToBoxAdapter(child: _buildCallCareTeam(context, session)),
             const SliverToBoxAdapter(child: SizedBox(height: 120)),
+          ] else if (isInChemo) ...[
+            SliverToBoxAdapter(child: _buildHeroCard(context, session)),
+            if (session.hasHighAlertToday)
+              SliverToBoxAdapter(child: _buildHighAlertBanner(context)),
+            if (session.isNadirWindow)
+              SliverToBoxAdapter(child: _buildNadirCompact(context, session)),
+            SliverToBoxAdapter(child: _buildTodayList(context, session)),
+            const SliverToBoxAdapter(child: GuideVideoRow(group: 'chemo')),
+            SliverToBoxAdapter(child: _buildCallCareTeam(context, session)),
+            const SliverToBoxAdapter(child: SizedBox(height: 120)),
           ] else ...[
           if (session.surgeryJourneyActive)
             const SliverToBoxAdapter(child: JourneyNextStepCard()),
@@ -1120,6 +1130,110 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  // Low-immunity days: one short alert instead of a long card.
+  Widget _buildNadirCompact(BuildContext context, UserSession session) {
+    final ar = session.language == 'ar';
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      padding: const EdgeInsets.all(14),
+      decoration: const BoxDecoration(
+        color: RColors.clay100,
+        borderRadius: RRadius.lgBR,
+        border: Border(left: BorderSide(color: RColors.clay500, width: 3)),
+      ),
+      child: Row(children: [
+        const Text('🌡️', style: TextStyle(fontSize: 22)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            ar ? 'أيام المناعة المنخفضة. حرارة 38 أو أكثر: اتصلي الآن.'
+               : 'Low-immunity days. Fever 38° or more: call now.',
+            style: RText.body.copyWith(fontWeight: FontWeight.w600, color: RColors.clay700),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  // SeamlessMD-style list: a few things for today, each one tap.
+  Widget _buildTodayList(BuildContext context, UserSession session) {
+    final ar = session.language == 'ar';
+    session.initDefaultAppointments();
+    final now = DateTime.now();
+    bool today(DateTime d) => d.year == now.year && d.month == now.month && d.day == now.day;
+    final v = session.latestVital;
+    final tempDone = v != null && v.temperatureCelsius != null && today(v.recordedAt);
+    final total = session.medications.length;
+    final rows = <_TodayRow>[
+      _TodayRow(ar ? 'تسجيل اليوم' : 'Check-in', session.checkedInToday, '/checkin'),
+      if (session.showsMedications && total > 0)
+        _TodayRow(ar ? 'الأدوية' : 'Medicines',
+            session.medsTakenTodayCount >= total, '/care/medications',
+            detail: '${session.medsTakenTodayCount}/$total'),
+      if (session.isNadirWindow)
+        _TodayRow(ar ? 'الحرارة' : 'Temperature', tempDone, '/vitals'),
+    ];
+    final done = rows.where((r) => r.done).length;
+    final up = session.upcomingAppointments;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(ar ? 'اليوم · $done من ${rows.length}' : 'TODAY · $done of ${rows.length} done',
+            style: RText.eyebrow),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: RRadius.pillBR,
+          child: LinearProgressIndicator(
+            value: rows.isEmpty ? 0 : done / rows.length,
+            minHeight: 6,
+            backgroundColor: RColors.sand200,
+            color: RColors.sage500,
+          ),
+        ),
+        const SizedBox(height: 10),
+        for (final r in rows)
+          InkWell(
+            borderRadius: RRadius.mdBR,
+            onTap: () => context.push(r.route),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 52),
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: RColors.surface,
+                borderRadius: RRadius.mdBR,
+                border: Border.all(color: RColors.sand200),
+              ),
+              child: Row(children: [
+                Icon(r.done ? Icons.check_circle : Icons.radio_button_unchecked,
+                    color: r.done ? RColors.sage500 : RColors.sand500),
+                const SizedBox(width: 12),
+                Expanded(child: Text(r.label, style: RText.body)),
+                if (r.detail != null) Text(r.detail!, style: RText.small),
+                const Icon(Icons.chevron_right, color: RColors.sand500),
+              ]),
+            ),
+          ),
+        if (up.isNotEmpty)
+          InkWell(
+            onTap: () => context.push('/care/appointments'),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(children: [
+                const Icon(Icons.event_outlined, size: 20, color: RColors.teal700),
+                const SizedBox(width: 10),
+                Text(
+                  '${ar ? 'الموعد القادم' : 'Next visit'}: '
+                  '${DateFormat('EEE d MMM').format(up.first.dateTime)}',
+                  style: RText.small.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ]),
+            ),
+          ),
+      ]),
+    );
+  }
+
   // Always-reachable care team contact. Shows the number set by the
   // hospital; copying it is one tap. [Hospital: confirm out-of-hours number.]
   Widget _buildCallCareTeam(BuildContext context, UserSession session) {
@@ -1285,4 +1399,12 @@ class _DashedCirclePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DashedCirclePainter old) => old.color != color;
+}
+
+class _TodayRow {
+  final String label;
+  final bool done;
+  final String route;
+  final String? detail;
+  const _TodayRow(this.label, this.done, this.route, {this.detail});
 }

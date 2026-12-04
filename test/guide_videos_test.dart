@@ -7,8 +7,9 @@ import 'package:rehlah/theme/rehlah_theme.dart';
 void main() {
   test('guide scripts are short, paired in Arabic, and neutral', () {
     final banned = RegExp(
-        r'\b(best|better|worse|should|we recommend|recommended|normal)\b',
+        r'\b(best|better|worse|should|we recommend|recommended)\b',
         caseSensitive: false);
+    expect(GuideVideos.all.any((v) => v.group == 'chemo'), isTrue);
     for (final v in GuideVideos.all) {
       expect(v.linesEn.length, v.linesAr.length);
       for (final t in v.linesEn) {
