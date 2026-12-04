@@ -832,6 +832,7 @@ class _CycleTrackerScreenState extends State<CycleTrackerScreen> {
 
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
@@ -949,6 +950,7 @@ class _CycleTrackerScreenState extends State<CycleTrackerScreen> {
 
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(

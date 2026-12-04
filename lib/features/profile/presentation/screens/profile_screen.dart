@@ -52,10 +52,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showPhasePicker() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: RRadius.xl)),
-      builder: (_) => Padding(
+      isScrollControlled: true,
+      builder: (_) => SafeArea(child: SingleChildScrollView(child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         child: Column(mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -94,7 +96,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           )),
         ]),
-      ),
+      ))),
     );
   }
 
@@ -102,6 +104,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final controller = TextEditingController(text: _session.name);
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       backgroundColor: RColors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -164,6 +167,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showDayPicker() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: RRadius.xl)),
@@ -185,6 +189,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showCyclePicker() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: RRadius.xl)),
@@ -202,6 +207,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showProtocolPicker() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: RRadius.xl)),
@@ -234,6 +240,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showLanguagePicker() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: RRadius.xl)),
@@ -288,6 +295,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showMenstrualStatusPicker() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: RRadius.xl)),
@@ -342,6 +350,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     int length = _session.cycleLength;
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: RRadius.xl)),

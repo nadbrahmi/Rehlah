@@ -84,6 +84,7 @@ class _VitalsScreenState extends State<VitalsScreen> {
   void _openRecordSheet() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => _RecordSheet(
