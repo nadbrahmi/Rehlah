@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../theme/rehlah_theme.dart';
@@ -85,6 +86,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           SliverToBoxAdapter(child: _buildNextAppointment(context)),
           SliverToBoxAdapter(child: _buildAskRehlah(context, session)),
           SliverToBoxAdapter(child: _buildCareTeamSection(context, session)),
+          SliverToBoxAdapter(child: _buildCallCareTeam(context, session)),
           const SliverToBoxAdapter(child: SizedBox(height: 120)),
         ]),
       ),
@@ -1104,6 +1106,50 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       child: AskRehlahPrompt(
         question: question,
         onTap: () => context.push('/ai-chat'),
+      ),
+    );
+  }
+
+  // Always-reachable care team contact. Shows the number set by the
+  // hospital; copying it is one tap. [Hospital: confirm out-of-hours number.]
+  Widget _buildCallCareTeam(BuildContext context, UserSession session) {
+    final phone = session.careTeamPhone.trim();
+    final ar = session.language == 'ar';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Material(
+        color: RColors.surface,
+        borderRadius: RRadius.mdBR,
+        child: InkWell(
+          borderRadius: RRadius.mdBR,
+          onTap: () {
+            if (phone.isNotEmpty) Clipboard.setData(ClipboardData(text: phone));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(phone.isEmpty
+                  ? (ar ? 'اسأل فريقك عن رقم التواصل.' : 'Ask your care team for their contact number.')
+                  : (ar ? 'تم نسخ الرقم: $phone' : 'Number copied: $phone')),
+            ));
+          },
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              borderRadius: RRadius.mdBR,
+              border: Border.all(color: RColors.sand200),
+            ),
+            child: Row(children: [
+              const Icon(Icons.phone_outlined, color: RColors.teal700),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  ar ? 'تواصل مع فريق رعايتي' : 'Contact my care team',
+                  style: RText.small.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+              if (phone.isNotEmpty) Text(phone, style: RText.small),
+            ]),
+          ),
+        ),
       ),
     );
   }
