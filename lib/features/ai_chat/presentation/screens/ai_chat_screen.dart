@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../theme/rehlah_theme.dart';
 import '../../../../core/utils/models.dart';
+import '../../../../core/utils/user_session.dart';
 
 class AiChatScreen extends StatefulWidget {
   const AiChatScreen({super.key});
@@ -31,12 +32,19 @@ class _AiChatScreenState extends State<AiChatScreen> {
   ];
   bool _isTyping = false;
 
-  final _suggestions = [
-    'Tips for fatigue',
-    'When to call doctor',
-    'Nausea help',
-    'What is nadir?',
-  ];
+  final _suggestions = UserSession().surgeryJourneyActive
+      ? [
+          'Questions for my surgeon',
+          'When to call my doctor',
+          'Caring for my wound',
+          'Feeling overwhelmed',
+        ]
+      : [
+          'Tips for fatigue',
+          'When to call doctor',
+          'Nausea help',
+          'What is nadir?',
+        ];
 
   void _send(String text) async {
     if (text.trim().isEmpty) return;

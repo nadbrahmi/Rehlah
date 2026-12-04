@@ -153,6 +153,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           ]),
           const SizedBox(height: 12),
           Row(children: [
+            if (!UserSession().surgeryJourneyActive)
             GestureDetector(
               onTap: () => context.push('/care/appointments/prep'),
               child: Container(

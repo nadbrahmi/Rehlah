@@ -38,6 +38,16 @@ final appRouter = GoRouter(
         UserSession().supabasePatientId != null) {
       return '/';
     }
+    // Chemotherapy-only pages are not part of the surgery journey.
+    if (UserSession().surgeryJourneyActive) {
+      switch (state.matchedLocation) {
+        case '/care/appointments/prep':
+          return '/journey/summary';
+        case '/my-health/expect':
+        case '/care/cycle-tracker':
+          return '/my-health/journey';
+      }
+    }
     return null;
   },
   routes: [

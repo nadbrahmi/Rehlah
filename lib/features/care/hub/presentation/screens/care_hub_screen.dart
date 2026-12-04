@@ -100,8 +100,10 @@ class _CareHubScreenState extends State<CareHubScreen> {
             padding: const EdgeInsets.only(bottom: 120),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const SizedBox(height: 8),
-              _journeyCard(),
-              const SizedBox(height: 12),
+              if (!_session.surgeryJourneyActive) ...[
+                _journeyCard(),
+                const SizedBox(height: 12),
+              ],
               _hero(),
               _sectionHead('Track'),
               const SizedBox(height: 8),
@@ -138,6 +140,17 @@ class _CareHubScreenState extends State<CareHubScreen> {
               ),
               _sectionHead('Understand'),
               const SizedBox(height: 8),
+              if (_session.surgeryJourneyActive)
+                _toolRow(
+                  iconBg: RColors.teal100, iconFg: RColors.teal700,
+                  icon: Icons.menu_book_outlined,
+                  title: 'Surgery and reconstruction guide',
+                  subtitle: 'Options, timing and questions to ask',
+                  trailing: const Icon(Icons.chevron_right_rounded,
+                      color: RColors.sand300, size: 20),
+                  onTap: () => context.push('/journey/surgery-guide'),
+                )
+              else
               _toolRow(
                 iconBg: RColors.teal100, iconFg: RColors.teal700,
                 icon: Icons.info_outline_rounded,
@@ -147,7 +160,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
                     color: RColors.sand300, size: 20),
                 onTap: () => context.push('/my-health/expect'),
               ),
-              if (!_session.isMonitoring)
+              if (!_session.isMonitoring && !_session.surgeryJourneyActive)
                 _toolRow(
                   iconBg: RColors.sky100, iconFg: RColors.sky500,
                   icon: Icons.calendar_view_month_rounded,
@@ -201,7 +214,18 @@ class _CareHubScreenState extends State<CareHubScreen> {
                 onTap: () => context.push('/care/appointments'),
               ),
               const SizedBox(height: 16),
-              _aiPrepCard(context),
+              if (_session.surgeryJourneyActive)
+                _toolRow(
+                  iconBg: RColors.teal100, iconFg: RColors.teal700,
+                  icon: Icons.checklist_rounded,
+                  title: 'My summary for my surgeon',
+                  subtitle: 'Your priorities, as questions to ask',
+                  trailing: const Icon(Icons.chevron_right_rounded,
+                      color: RColors.sand300, size: 20),
+                  onTap: () => context.push('/journey/summary'),
+                )
+              else
+                _aiPrepCard(context),
               const SizedBox(height: 24),
             ]),
           )),

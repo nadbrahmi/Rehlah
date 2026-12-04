@@ -386,9 +386,11 @@ class UserSession extends ChangeNotifier {
   ChemoPhase get currentPhase => ProtocolResolver.resolve(
     protocol, dayInCycle, isTaxolPhase: isTaxolPhase);
 
-  bool get isNadirWindow => currentPhase.isNadir;
+  // A surgery-journey patient has no chemotherapy cycle, so no nadir window.
+  bool get isNadirWindow => !surgeryJourneyActive && currentPhase.isNadir;
 
   bool get isNadirApproaching {
+    if (surgeryJourneyActive) return false;
     final nextPhase = ProtocolResolver.resolve(
       protocol, dayInCycle + 2, isTaxolPhase: isTaxolPhase);
     return !currentPhase.isNadir && nextPhase.isNadir;

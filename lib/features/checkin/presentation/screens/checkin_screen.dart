@@ -81,6 +81,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
     if (_session.isMonitoring) {
       return _session.isScanxietyPeriod ? '⚡ Scan approaching' : '🎗️ Monitoring';
     }
+    if (_session.surgeryJourneyActive) return _session.treatmentPhase;
     if (_session.isNadirWindow) return '⚠ Nadir · Day ${_session.dayInCycle}';
     if (_session.isNadirApproaching) return '⚡ Nadir soon · Day ${_session.dayInCycle}';
     return '${_session.protocol.name} · Day ${_session.dayInCycle}';
