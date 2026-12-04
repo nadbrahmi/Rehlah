@@ -95,6 +95,8 @@ class UserSession extends ChangeNotifier {
 
   /// Care team phone number set by the hospital at onboarding. Empty if unset.
   String careTeamPhone = '';
+  /// Name of the patient's hospital, set by the hospital at onboarding.
+  String hospitalName = '';
   DateTime? cycleStartDate;
 
   // ── Local persistence keys ─────────────────────────────────────────────────

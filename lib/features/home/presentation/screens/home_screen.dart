@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../theme/rehlah_theme.dart';
 import '../../../../core/widgets/rehlah_widgets.dart';
+import '../../../../core/widgets/journey_timeline_card.dart';
 import '../../../../core/widgets/what_to_expect_card.dart';
 import '../../../../core/utils/user_session.dart';
 
@@ -55,6 +56,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         child: CustomScrollView(slivers: [
           SliverToBoxAdapter(child: _buildHeader(context, session)),
           SliverToBoxAdapter(child: _buildPhaseBanner(session, isInChemo, isMonitoring)),
+          // Chemotherapy patients see the timeline on the Journey screen.
+          if (!isInChemo)
+            const SliverToBoxAdapter(child: JourneyTimelineCard()),
           SliverToBoxAdapter(child: _buildHeroCard(context, session)),
           if (session.hasHighAlertToday)
             SliverToBoxAdapter(child: _buildHighAlertBanner(context)),

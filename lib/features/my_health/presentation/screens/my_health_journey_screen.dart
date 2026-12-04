@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../theme/rehlah_theme.dart';
 import '../../../../core/utils/user_session.dart';
+import '../../../../core/widgets/journey_timeline_card.dart';
 
 class MyHealthJourneyScreen extends StatelessWidget {
   const MyHealthJourneyScreen({super.key});
@@ -17,9 +18,12 @@ class MyHealthJourneyScreen extends StatelessWidget {
           _topbar(context),
           Expanded(child: SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 120),
-            child: session.isMonitoring
-                ? _monitoringContent(session)
-                : _treatmentContent(session),
+            child: Column(children: [
+              const JourneyTimelineCard(),
+              session.isMonitoring
+                  ? _monitoringContent(session)
+                  : _treatmentContent(session),
+            ]),
           )),
         ]),
       ),

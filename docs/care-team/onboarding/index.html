@@ -477,6 +477,25 @@
             Shown to the patient as the number to call. Use your 24-hour line if you have one
           </div>
         </div>
+        <div class="field">
+          <label>Hospital name <span class="opt">optional</span></label>
+          <input type="text" id="hospital-name" placeholder="e.g. Your hospital's full name">
+          <div class="field-hint">
+            <svg viewBox="0 0 11 11" fill="none"><circle cx="5.5" cy="5.5" r="4.5" stroke="currentColor" stroke-width="1"/><path d="M5.5 3.5v2.5l1.5 1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+            Used to show the patient the specialists your hospital lists. Spell it the same way every time
+          </div>
+        </div>
+        <div class="field">
+          <label>Patient's current stage <span class="opt">optional</span></label>
+          <select id="treatment-phase">
+            <option value="">In chemotherapy (default)</option>
+            <option value="Just diagnosed">Just diagnosed</option>
+            <option value="Awaiting treatment plan">Awaiting treatment plan</option>
+            <option value="Post-surgery recovery">Post-surgery recovery</option>
+            <option value="In radiotherapy">In radiotherapy</option>
+            <option value="Monitoring / surveillance">After treatment (monitoring)</option>
+          </select>
+        </div>
       </div>
     </div>
 
