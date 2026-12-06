@@ -45,6 +45,9 @@ class InviteProfile {
   final int dayInCycle;
   final String scenarioLabel; // shown on code entry screen
   final String scenarioEmoji;
+  final String carePath; // '' or 'surgery'
+  final String journeyStage;
+  final String reconPlan;
 
   const InviteProfile({
     required this.code,
@@ -58,6 +61,9 @@ class InviteProfile {
     required this.dayInCycle,
     required this.scenarioLabel,
     required this.scenarioEmoji,
+    this.carePath = '',
+    this.journeyStage = '',
+    this.reconPlan = '',
   });
 }
 
@@ -168,6 +174,30 @@ class InviteCodes {
       scenarioLabel: 'Monitoring · 847 days cancer-free · Regular cycles',
       scenarioEmoji: '🎗️',
     ),
+    // ── Before treatment starts (example patients) ───────────────────────
+    'REHLAH-WAIT-001': InviteProfile(
+      code: 'REHLAH-WAIT-001',
+      name: 'Huda',
+      cancerType: 'Breast cancer',
+      treatmentPhase: 'Awaiting treatment plan',
+      protocol: BreastProtocol.act,
+      currentCycle: 0, totalCycles: 0, dayInCycle: 0,
+      scenarioLabel: 'Waiting for the treatment plan · no surgery path',
+      scenarioEmoji: '⏳',
+    ),
+    'REHLAH-SURG-001': InviteProfile(
+      code: 'REHLAH-SURG-001',
+      name: 'Mariam',
+      cancerType: 'Breast cancer',
+      treatmentPhase: 'Awaiting treatment plan',
+      protocol: BreastProtocol.act,
+      currentCycle: 0, totalCycles: 0, dayInCycle: 0,
+      scenarioLabel: 'Surgery first · thinking about reconstruction',
+      scenarioEmoji: '🌿',
+      carePath: 'surgery',
+      journeyStage: 'new',
+      reconPlan: 'undecided',
+    ),
     'DEMO': InviteProfile(
       code: 'DEMO',
       name: 'Demo Patient',
@@ -197,6 +227,9 @@ class InviteCodes {
     s.totalCycles = profile.totalCycles;
     s.dayInCycle = profile.dayInCycle;
     s.cycleDaySetByUser = true;
+    s.carePath = profile.carePath;
+    s.journeyStage = profile.journeyStage;
+    s.reconPlan = profile.reconPlan;
     // Set monitoring fields for monitoring phase
     if (profile.treatmentPhase == 'Monitoring / surveillance') {
       s.treatmentEndDate = DateTime.now().subtract(const Duration(days: 847));
