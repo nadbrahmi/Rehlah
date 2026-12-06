@@ -393,7 +393,7 @@ class GuideVideoRow extends StatelessWidget {
         Text(ar ? 'شاهدي' : 'WATCH', style: RText.eyebrow),
         const SizedBox(height: 8),
         SizedBox(
-          height: 112,
+          height: 128,
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [

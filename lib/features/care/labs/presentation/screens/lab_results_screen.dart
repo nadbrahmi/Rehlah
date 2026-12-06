@@ -309,7 +309,10 @@ class _LabResultsScreenState extends State<LabResultsScreen> {
         const SizedBox(width: 8),
         Expanded(
           flex: 3,
-          child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
             Text('${m.value}',
               style: TextStyle(
                 fontSize: 14, fontWeight: FontWeight.w700,
@@ -319,6 +322,7 @@ class _LabResultsScreenState extends State<LabResultsScreen> {
             Text(m.unit,
               style: const TextStyle(fontSize: 10, color: RColors.sand500)),
           ]),
+          ),
         ),
       ]),
     );
