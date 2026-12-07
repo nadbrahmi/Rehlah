@@ -1,7 +1,6 @@
 import 'package:intl/intl.dart';
 
 import '../../data/demo_reports.dart';
-import '../utils/models.dart';
 import '../utils/protocols.dart';
 import '../utils/user_session.dart';
 
@@ -29,7 +28,7 @@ class ReportBuilder {
     SymptomLibrary.jointPain, SymptomLibrary.swelling,
     SymptomLibrary.skinNails, SymptomLibrary.breathlessness,
     SymptomLibrary.mood, SymptomLibrary.sleep, SymptomLibrary.infection,
-    SymptomLibrary.heartPalpitations, SymptomLibrary.anxiety,
+    SymptomLibrary.heartPalpitations,
   ];
 
   static ProtocolSymptom _symptom(String key) {
