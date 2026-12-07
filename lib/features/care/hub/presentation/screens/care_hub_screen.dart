@@ -521,7 +521,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
           ),
           const SizedBox(width: 12),
           const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('AI PREP REPORT',
+            Text('PRE-VISIT REPORT',
               style: TextStyle(fontSize: 10.5, letterSpacing: 1.2,
                   fontWeight: FontWeight.w500, color: RColors.teal700)),
             SizedBox(height: 2),

@@ -218,6 +218,7 @@ class InviteCodes {
   /// Load a validated profile into UserSession.
   static void apply(InviteProfile profile) {
     final s = UserSession();
+    s.exampleCode = profile.code;
     s.name = profile.name;
     s.cancerType = profile.cancerType;
     s.treatmentPhase = profile.treatmentPhase;

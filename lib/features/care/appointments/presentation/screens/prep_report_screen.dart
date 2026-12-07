@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/config/env.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -17,10 +18,13 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
   bool _generating = false;
 
   DemoReport _report() {
-    final name = UserSession().name;
+    final s = UserSession();
     return demoReports.firstWhere(
-      (r) => r.patientName == name,
-      orElse: () => demoReports.first,
+      (r) => r.code == s.exampleCode,
+      orElse: () => demoReports.firstWhere(
+        (r) => r.patientName == s.name,
+        orElse: () => demoReports.first,
+      ),
     );
   }
 
@@ -273,19 +277,31 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
         w.add(pw.SizedBox(height: 16));
 
         // Section 1
+        w.add(pw.Text(
+            'EXAMPLE PATIENT. FICTIONAL DATA. Draft rules, not yet signed by the clinical advisor.',
+            style: pw.TextStyle(
+                fontSize: 9, color: cClay, fontWeight: pw.FontWeight.bold)));
+        w.add(pw.SizedBox(height: 8));
         w.add(_pdfSection('1 — PROTOCOL CONTEXT', cTeal, cSand200));
         w.add(pw.Text(r.protocolContext,
             style: pw.TextStyle(fontSize: 11, color: cSand700)));
         w.add(pw.SizedBox(height: 14));
 
         // Section 2
-        w.add(_pdfSection('2 — SYMPTOM SUMMARY', cTeal, cSand200));
+        w.add(_pdfSection('2 — WHAT CHANGED', cTeal, cSand200));
         w.add(pw.Text(r.symptomSummary,
             style: pw.TextStyle(fontSize: 11, color: cSand700)));
+        for (final t in r.trends) {
+          w.add(pw.SizedBox(height: 4));
+          w.add(pw.Text(
+              '${t.symptom} (oldest to newest): '
+              '${t.values.map((v) => v < 0 ? "-" : "$v").join(" ")}  ${t.note}',
+              style: pw.TextStyle(fontSize: 9, color: cSand700)));
+        }
         w.add(pw.SizedBox(height: 14));
 
         // Section 3
-        w.add(_pdfSection('3 — THRESHOLD ALERTS', cTeal, cSand200));
+        w.add(_pdfSection('3 — FLAGS (DRAFT RULES)', cTeal, cSand200));
         for (final a in r.alerts) {
           final bg  = a.level == 'HIGH' ? cClay100 : a.level == 'MODERATE' ? cSaffron100 : cSage100;
           final fg  = a.level == 'HIGH' ? cClay    : a.level == 'MODERATE' ? cSaffron    : cSage;
@@ -395,12 +411,12 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
         w.add(pw.SizedBox(height: 8));
 
         // Section 5
-        w.add(_pdfSection('5 — LAB CORRELATION', cTeal, cSand200));
+        w.add(_pdfSection('5 — BLOOD TESTS', cTeal, cSand200));
         for (final l in r.labs) {
           final sc =
               l.status == 'LOW' ? cClay : l.status == 'HIGH' ? cSaffron : cSage;
           final sl =
-              l.status == 'LOW' ? 'LOW' : l.status == 'HIGH' ? 'HIGH' : 'NORMAL';
+              l.status == 'LOW' ? 'BELOW LAB RANGE' : l.status == 'HIGH' ? 'ABOVE LAB RANGE' : 'WITHIN LAB RANGE';
           w.add(pw.Container(
             margin: const pw.EdgeInsets.only(bottom: 6),
             padding: const pw.EdgeInsets.all(10),
@@ -444,10 +460,10 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
                   ],
                 ),
                 pw.SizedBox(height: 4),
-                pw.Text('${l.value}   |   Normal: ${l.normalRange}',
+                pw.Text('${l.value}   |   Lab range: ${l.normalRange}',
                     style: pw.TextStyle(fontSize: 10, color: cSand700)),
                 pw.SizedBox(height: 3),
-                pw.Text(l.clinicalNote,
+                pw.Text(l.previous,
                     style: pw.TextStyle(
                         fontSize: 9,
                         color: cSand500,
@@ -460,9 +476,9 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
 
         // Section 6
         w.add(_pdfSection(
-            '6 — TALKING POINTS FOR THE ONCOLOGIST', cTeal, cSand200));
+            '6 — WORTH ASKING ABOUT', cTeal, cSand200));
         w.add(pw.Text(
-          'Generated from 14-day patient data · Protocol-aware · Phase-specific',
+          "From the patient's 14 days of check-ins. Questions only. The oncologist decides.",
           style: pw.TextStyle(
               fontSize: 8,
               color: cSand500,
@@ -540,7 +556,7 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
 
         // Section 7 — Cardiovascular readiness
         final vitals = UserSession().vitals;
-        if (vitals.isNotEmpty) {
+        if (vitals.isNotEmpty && !Env.betaLean) {
           w.add(pw.SizedBox(height: 8));
           w.add(_pdfSection('7 — CARDIOVASCULAR READINESS', cTeal, cSand200));
 
@@ -694,6 +710,7 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 8),
+                  _exampleBanner(),
                   _headerCard(r),
                   _sectionHeader(
                     'Section 1 — Protocol Context',
@@ -701,13 +718,14 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
                   ),
                   _textBlock(r.protocolContext, r.protocolContextArabic),
                   _sectionHeader(
-                    'Section 2 — Symptom Summary',
-                    'ملخص الأعراض — ما هو غير متوقع فقط',
+                    'Section 2 — What Changed',
+                    'ما الذي تغيّر',
                   ),
                   _textBlock(r.symptomSummary, r.symptomSummaryArabic),
+                  ...r.trends.map(_trendRow),
                   _sectionHeader(
-                    'Section 3 — Threshold Alerts',
-                    'تنبيهات العتبة السريرية',
+                    'Section 3 — Flags (draft rules)',
+                    'التنبيهات — قواعد مسودة',
                   ),
                   ...r.alerts.map(_alertCard),
                   _sectionHeader(
@@ -716,13 +734,13 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
                   ),
                   ...r.medications.map(_medRow),
                   _sectionHeader(
-                    'Section 5 — Lab Correlation',
-                    'ربط نتائج التحاليل',
+                    'Section 5 — Blood Tests',
+                    'تحاليل الدم',
                   ),
                   ...r.labs.map(_labCard),
                   _sectionHeader(
-                    'Section 6 — Talking Points for the Oncologist',
-                    'نقاط النقاش مع طبيبتكِ — ما قبل الاستشارة',
+                    'Section 6 — Worth Asking About',
+                    'ما قد يستحق السؤال عنه',
                   ),
                   _section6Note(),
                   ...r.talkingPoints.map(_talkingPointCard),
@@ -1160,9 +1178,9 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
 
   Widget _labCard(DemoLab lab) {
     final (statusBg, statusFg, statusLabel) = switch (lab.status) {
-      'LOW' => (RColors.clay100, RColors.clay700, 'LOW'),
-      'HIGH' => (RColors.saffron100, RColors.saffron700, 'HIGH'),
-      _ => (RColors.sage100, RColors.sage700, 'NORMAL'),
+      'LOW' => (RColors.saffron100, RColors.saffron700, 'Below lab range'),
+      'HIGH' => (RColors.saffron100, RColors.saffron700, 'Above lab range'),
+      _ => (RColors.sage100, RColors.sage700, 'Within lab range'),
     };
 
     return Container(
@@ -1211,12 +1229,12 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
                     fontWeight: FontWeight.w600,
                     color: RColors.sand900)),
             const SizedBox(width: 8),
-            Text('Normal: ${lab.normalRange}',
+            Text('Lab range: ${lab.normalRange}',
                 style: const TextStyle(
                     fontSize: 11, color: RColors.sand400)),
           ]),
           const SizedBox(height: 6),
-          Text(lab.clinicalNote,
+          Text(lab.previous,
               style: const TextStyle(
                   fontSize: 12,
                   color: RColors.sand500,
@@ -1227,13 +1245,74 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
     );
   }
 
+  // ── Example banner and trend rows ─────────────────────────────────────────────
+
+  Widget _exampleBanner() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: RColors.saffron100,
+        borderRadius: RRadius.mdBR,
+      ),
+      child: const Text(
+        'Example patient. All data is fictional. Rules are drafts until the clinical advisor signs.',
+        style: TextStyle(fontSize: 11, color: RColors.sand900),
+      ),
+    );
+  }
+
+  Widget _trendRow(DemoTrend t) {
+    Color cell(int v) {
+      if (v < 0) return RColors.sand100;
+      if (v >= 7) return RColors.saffron500;
+      if (v >= 5) return RColors.saffron100;
+      if (v >= 2) return RColors.sage100;
+      return RColors.sand100;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child: Text('${t.symptom} · ${t.symptomArabic}',
+                style: const TextStyle(
+                    fontSize: 12, fontWeight: FontWeight.w600,
+                    color: RColors.sand900)),
+          ),
+          Text(t.note,
+              style: const TextStyle(fontSize: 11, color: RColors.sand500)),
+        ]),
+        const SizedBox(height: 4),
+        Row(children: [
+          for (final v in t.values)
+            Expanded(
+              child: Container(
+                height: 18,
+                margin: const EdgeInsets.only(right: 2),
+                decoration: BoxDecoration(
+                  color: cell(v),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+                alignment: Alignment.center,
+                child: Text(v < 0 ? '–' : '$v',
+                    style: const TextStyle(
+                        fontSize: 9, color: RColors.sand900)),
+              ),
+            ),
+        ]),
+      ]),
+    );
+  }
+
   // ── Section 6 note ────────────────────────────────────────────────────────────
 
   Widget _section6Note() {
     return const Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Text(
-        'Generated from 14-day patient data · Protocol-aware · Phase-specific',
+        'From the patient\'s 14 days of check-ins. Questions only. The oncologist decides.',
         style: TextStyle(
             fontSize: 10.5,
             color: RColors.sand400,

@@ -167,7 +167,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                   Icon(Icons.auto_awesome_rounded,
                       color: RColors.sand950, size: 13),
                   SizedBox(width: 6),
-                  Text('AI prep report',
+                  Text('Pre-visit report',
                     style: TextStyle(
                       fontSize: 12, fontWeight: FontWeight.w500,
                       color: RColors.sand950)),
