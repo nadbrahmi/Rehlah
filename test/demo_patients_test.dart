@@ -49,7 +49,9 @@ void main() {
         router.go(path);
         await settle();
       }
-      expect(UserSession().name, p.name);
+      if (UserSession().name != p.name) {
+        problems.add('${p.code}: name is "${UserSession().name}" after the walk, expected "${p.name}"');
+      }
     }
     } finally {
       FlutterError.onError = old;
