@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import '../../../../../theme/rehlah_theme.dart';
 import '../../../../../core/utils/user_session.dart';
+import '../../../../../core/services/report_builder.dart';
 import '../../../../../data/demo_reports.dart';
 
 class PrepReportScreen extends StatefulWidget {
@@ -19,6 +20,7 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
 
   DemoReport _report() {
     final s = UserSession();
+    if (s.exampleCode.isEmpty) return ReportBuilder.build(s);
     return demoReports.firstWhere(
       (r) => r.code == s.exampleCode,
       orElse: () => demoReports.firstWhere(
@@ -278,7 +280,9 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
 
         // Section 1
         w.add(pw.Text(
-            'EXAMPLE PATIENT. FICTIONAL DATA. Draft rules, not yet signed by the clinical advisor.',
+            r.isExample
+                ? 'EXAMPLE PATIENT. FICTIONAL DATA. Draft rules, not yet signed by the clinical advisor.'
+                : 'Built from the patient\'s own check-ins and blood tests. Draft rules, not yet signed by the clinical advisor.',
             style: pw.TextStyle(
                 fontSize: 9, color: cClay, fontWeight: pw.FontWeight.bold)));
         w.add(pw.SizedBox(height: 8));
@@ -710,7 +714,7 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 8),
-                  _exampleBanner(),
+                  _exampleBanner(r),
                   _headerCard(r),
                   _sectionHeader(
                     'Section 1 — Protocol Context',
@@ -733,6 +737,12 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
                     'الالتزام الدوائي',
                   ),
                   ...r.medications.map(_medRow),
+                  ...r.gaps.map((g) => Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
+                        child: Text('Not available yet: $g',
+                            style: const TextStyle(
+                                fontSize: 11, color: RColors.sand500)),
+                      )),
                   _sectionHeader(
                     'Section 5 — Blood Tests',
                     'تحاليل الدم',
@@ -1247,7 +1257,7 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
 
   // ── Example banner and trend rows ─────────────────────────────────────────────
 
-  Widget _exampleBanner() {
+  Widget _exampleBanner(DemoReport r) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       padding: const EdgeInsets.all(10),
@@ -1255,9 +1265,11 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
         color: RColors.saffron100,
         borderRadius: RRadius.mdBR,
       ),
-      child: const Text(
-        'Example patient. All data is fictional. Rules are drafts until the clinical advisor signs.',
-        style: TextStyle(fontSize: 11, color: RColors.sand900),
+      child: Text(
+        r.isExample
+            ? 'Example patient. All data is fictional. Rules are drafts until the clinical advisor signs.'
+            : 'Built from the patient\'s own check-ins and blood tests. Rules are drafts until the clinical advisor signs.',
+        style: const TextStyle(fontSize: 11, color: RColors.sand900),
       ),
     );
   }

@@ -111,6 +111,10 @@ class DemoReport {
   final List<DemoTalkingPoint> talkingPoints;
   // Patient-reported scores, last 14 days
   final List<DemoTrend> trends;
+  /// true for the fictional example patients; false when built from real data.
+  final bool isExample;
+  /// Things the report cannot show yet, said plainly.
+  final List<String> gaps;
 
   const DemoReport({
     required this.code,
@@ -135,6 +139,8 @@ class DemoReport {
     required this.labs,
     required this.talkingPoints,
     this.trends = const [],
+    this.isExample = true,
+    this.gaps = const [],
   });
 }
 
