@@ -412,7 +412,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       size: 16, color: RColors.sage500),
                   ),
                   const SizedBox(width: 8),
-                  Text('MEDICATION', style: RText.eyebrow),
+                  Flexible(
+                    child: Text('MEDICATION',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: RText.eyebrow),
+                  ),
                 ]),
                 const SizedBox(height: 10),
                 Row(crossAxisAlignment: CrossAxisAlignment.center, children: [

@@ -174,10 +174,14 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                 ]),
               ),
             ),
-            const SizedBox(width: 12),
-            Text(docLine,
-              style: TextStyle(
-                fontSize: 12, color: Colors.white.withValues(alpha: 0.7))),
+            if (!UserSession().surgeryJourneyActive) const SizedBox(width: 12),
+            Expanded(
+              child: Text(docLine,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12, color: Colors.white.withValues(alpha: 0.7))),
+            ),
           ]),
         ]),
       ]),
