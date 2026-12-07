@@ -46,7 +46,7 @@ void main() {
     expect(r.isExample, isFalse);
     expect(r.checkinsCompleted, 14);
 
-    final numb = r.trends.firstWhere((t) => t.symptom == 'Neuropathy');
+    final numb = r.trends.firstWhere((t) => t.symptom == 'Tingling / numbness');
     expect(numb.values.length, 14);
     expect(numb.values.last, 7);
     expect(r.alerts.first.level, 'HIGH');
@@ -69,6 +69,7 @@ void main() {
 
   test('a patient with no check-ins gets an honest empty report', () {
     final s = UserSession();
+    s.removeLabResult('l1');
     s.initCheckInHistoryTyped(const []);
     final r = ReportBuilder.build(s, now: DateTime(2026, 12, 7));
     expect(r.checkinsCompleted, 0);
