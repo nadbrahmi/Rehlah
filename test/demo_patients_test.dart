@@ -16,7 +16,7 @@ const _screens = <String>[
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('every example patient opens the main screens', (tester) async {
+  testWidgets('every example patient opens the main screens', timeout: const Timeout(Duration(minutes: 3)), (tester) async {
     tester.view.physicalSize = const Size(820, 1700);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
@@ -24,26 +24,35 @@ void main() {
     final problems = <String>{};
     final old = FlutterError.onError;
     String where = '';
+    Future<void> settle() async {
+      // Some screens animate forever, so pumpAndSettle would never return.
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+    }
+
     FlutterError.onError = (d) {
       final text = d.toString();
       final m = RegExp(r'lib/[A-Za-z0-9_/]+\.dart:\d+').firstMatch(text);
       problems.add('$where :: ${d.exceptionAsString().split("\n").first} '
           '${m?.group(0) ?? ""}');
     };
-    addTearDown(() => FlutterError.onError = old);
-
     final router = appRouter;
+    try {
     for (final p in InviteCodes.all) {
       InviteCodes.apply(p);
       await tester.pumpWidget(MaterialApp.router(
           theme: buildRehlahTheme(), routerConfig: router));
-      await tester.pumpAndSettle();
+      await settle();
       for (final path in _screens) {
         where = '${p.code} $path';
         router.go(path);
-        await tester.pumpAndSettle();
+        await settle();
       }
       expect(UserSession().name, p.name);
+    }
+    } finally {
+      FlutterError.onError = old;
     }
     expect(problems, isEmpty, reason: problems.join('\n'));
   });
