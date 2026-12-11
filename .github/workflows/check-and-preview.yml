@@ -1,0 +1,119 @@
+name: Check and preview
+
+# 1. Every push to a feature branch and every pull request: analyze and test.
+#    The result shows on the pull request, so no laptop is needed.
+# 2. Run by hand ("Run workflow", pick a branch): builds the web app with draft
+#    content switched on and puts it at https://nadbrahmi.github.io/Rehlah/preview/
+#    It never touches the live app at /Rehlah/app/.
+
+on:
+  push:
+    branches: ['feature/**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      # The app loads an asset file named "env". An empty one is enough here.
+      - run: touch env
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+
+  preview:
+    if: github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build the web app with draft content on
+        working-directory: src
+        run: |
+          # The live site already publishes this file, so it holds nothing secret.
+          cp docs/app/assets/env env
+          echo "SHOW_DRAFT_CONTENT=true" >> env
+          flutter pub get
+          flutter build web --release --pwa-strategy=none --base-href "/Rehlah/preview/"
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+      - name: Publish the preview next to the live app
+        run: |
+          rm -rf site/docs/preview
+          mkdir -p site/docs/preview
+          cp -r src/build/web/. site/docs/preview/
+          cd site
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          # .gitignore skips files named env, so force-add the preview folder
+          git add -f docs/preview
+          git commit -m "Preview build from ${{ github.ref_name }}" || echo "No changes"
+          git push origin main
+
+  # Opens the built app in Chromium and WebKit (Safari's engine) and reports
+  # console errors, so a blank page can be diagnosed without a device.
+  smoke:
+    if: github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: |
+          cp docs/app/assets/env env
+          echo "SHOW_DRAFT_CONTENT=true" >> env
+          flutter pub get
+          flutter build web --release --pwa-strategy=none --base-href "/Rehlah/preview/"
+          mkdir -p /tmp/site/Rehlah
+          cp -r build/web /tmp/site/Rehlah/preview
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install a headless browser
+        run: |
+          mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright >/dev/null
+          npx playwright install --with-deps webkit
+      - name: Open the app like a new visitor and read the screen
+        run: |
+          (cd /tmp/site && python3 -m http.server 8080 >/dev/null 2>&1 &)
+          sleep 2
+          cat > /tmp/pw/smoke.js <<'JS'
+          const pw = require('playwright');
+          const texts = async (page) => {
+            await page.evaluate(() => document.querySelector('flt-semantic-placeholder')?.click());
+            await page.waitForTimeout(2500);
+            return page.evaluate(() => Array.from(document.querySelectorAll('flt-semantics'))
+              .map(e => (e.getAttribute('aria-label') || e.innerText || '').trim()).filter(Boolean));
+          };
+          (async () => {
+            const b = await pw.webkit.launch();
+            const page = await b.newPage({ viewport: { width: 820, height: 1180 } });
+            const errs = [];
+            page.on('pageerror', e => errs.push('pageerror: ' + e.message));
+            await page.goto('http://localhost:8080/Rehlah/preview/?v=4');
+            await page.waitForTimeout(15000);
+            const t = await texts(page);
+            console.log('::notice title=fresh visitor sees::' + t.slice(0, 25).join(' | ').slice(0, 1200) + ' || url=' + page.url() + ' || ' + errs.join(' ; '));
+            await b.close();
+          })();
+          JS
+          cd /tmp/pw && node smoke.js

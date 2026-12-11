@@ -225,8 +225,9 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
       titleColor = RColors.saffron700;
     } else {
       final phase = _session.currentPhase;
-      title = phase.name;
-      body = phase.caregiverNote.isNotEmpty
+      final chemo = _session.treatmentPhase == 'In chemotherapy';
+      title = chemo ? phase.name : _session.treatmentPhase;
+      body = chemo && phase.caregiverNote.isNotEmpty
           ? phase.caregiverNote
           : 'Supporting someone through treatment means being present. You\'re doing that.';
       emoji = '💜';

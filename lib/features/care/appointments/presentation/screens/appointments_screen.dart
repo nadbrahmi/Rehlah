@@ -153,6 +153,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           ]),
           const SizedBox(height: 12),
           Row(children: [
+            if (!UserSession().surgeryJourneyActive)
             GestureDetector(
               onTap: () => context.push('/care/appointments/prep'),
               child: Container(
@@ -166,17 +167,21 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                   Icon(Icons.auto_awesome_rounded,
                       color: RColors.sand950, size: 13),
                   SizedBox(width: 6),
-                  Text('AI prep report',
+                  Text('Pre-visit report',
                     style: TextStyle(
                       fontSize: 12, fontWeight: FontWeight.w500,
                       color: RColors.sand950)),
                 ]),
               ),
             ),
-            const SizedBox(width: 12),
-            Text(docLine,
-              style: TextStyle(
-                fontSize: 12, color: Colors.white.withValues(alpha: 0.7))),
+            if (!UserSession().surgeryJourneyActive) const SizedBox(width: 12),
+            Expanded(
+              child: Text(docLine,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12, color: Colors.white.withValues(alpha: 0.7))),
+            ),
           ]),
         ]),
       ]),

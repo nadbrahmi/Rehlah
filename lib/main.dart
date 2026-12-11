@@ -8,6 +8,7 @@ import 'core/config/env.dart';
 import 'core/services/supabase_service.dart';
 import 'theme/rehlah_theme.dart';
 import 'core/utils/app_router.dart';
+import 'core/utils/user_session.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,6 +43,10 @@ void main() async {
       }
     } catch (_) {}
   }
+
+  // Surgery journey profile (stage, plan, priorities) lives on this device.
+  await UserSession().loadJourneyProfile();
+  await UserSession().loadLocalLabs();
 
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,

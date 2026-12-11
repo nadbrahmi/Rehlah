@@ -37,6 +37,7 @@ class _LabResultsScreenState extends State<LabResultsScreen> {
                 ? _emptyState()
                 : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     const SizedBox(height: 4),
+                    _sourceNote(latest),
                     _hero(latest),
                     _aiSummary(latest),
                     _sectionHead('All metrics'),
@@ -63,7 +64,10 @@ class _LabResultsScreenState extends State<LabResultsScreen> {
         const Expanded(child: Center(child: Text('Lab results',
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700,
               letterSpacing: -0.2)))),
-        _iconBtn(Icons.add_rounded, onTap: _showAddLabSheet),
+        if (!_session.isCareTeamLinked)
+          _iconBtn(Icons.add_rounded, onTap: _showAddLabSheet)
+        else
+          const SizedBox(width: 36),
       ]),
     );
   }
@@ -305,7 +309,10 @@ class _LabResultsScreenState extends State<LabResultsScreen> {
         const SizedBox(width: 8),
         Expanded(
           flex: 3,
-          child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
             Text('${m.value}',
               style: TextStyle(
                 fontSize: 14, fontWeight: FontWeight.w700,
@@ -315,6 +322,7 @@ class _LabResultsScreenState extends State<LabResultsScreen> {
             Text(m.unit,
               style: const TextStyle(fontSize: 10, color: RColors.sand500)),
           ]),
+          ),
         ),
       ]),
     );
@@ -361,12 +369,16 @@ class _LabResultsScreenState extends State<LabResultsScreen> {
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600,
               color: RColors.sand950)),
         const SizedBox(height: 8),
-        const Text(
-          'Log your CBC, metabolic panel, or tumour markers to track trends.',
-          style: TextStyle(fontSize: 13, color: RColors.sand700, height: 1.5),
+        Text(
+          _session.isCareTeamLinked
+              ? 'Your care team will add your blood test results here.'
+              : 'Add results from your lab report. They stay on this phone. '
+                'You can show them to any doctor.',
+          key: const Key('labs_empty_text'),
+          style: const TextStyle(fontSize: 13, color: RColors.sand700, height: 1.5),
           textAlign: TextAlign.center),
         const SizedBox(height: 20),
-        GestureDetector(
+        if (!_session.isCareTeamLinked) GestureDetector(
           onTap: _showAddLabSheet,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -382,6 +394,18 @@ class _LabResultsScreenState extends State<LabResultsScreen> {
           ),
         ),
       ]),
+    );
+  }
+
+  Widget _sourceNote(LabResult r) {
+    final text = r.byPatient
+        ? 'Added by you. Only on this phone.'
+        : 'From your care team.';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+      child: Text(text,
+          key: const Key('labs_source_note'),
+          style: const TextStyle(fontSize: 12, color: RColors.sand500)),
     );
   }
 
@@ -591,6 +615,7 @@ class _LabResultsScreenState extends State<LabResultsScreen> {
                         panelName: selectedPanel,
                         date: selectedDate,
                         metrics: metrics,
+                        source: 'patient',
                       ));
                       setState(() {});
                       Navigator.pop(context);

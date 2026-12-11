@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../theme/rehlah_theme.dart';
 import '../../../../core/utils/user_session.dart';
+import '../../../../core/widgets/journey_additions.dart';
 
 class ConnectScreen extends StatefulWidget {
   const ConnectScreen({super.key});
@@ -94,6 +95,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
     final session = UserSession();
     final matchedMentor = _mentors.first;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (session.surgeryJourneyActive) const JourneyComfortCard(),
       _plumHero(matchedMentor, session),
       _sectionHead('Stories from survivors', cta: 'See all'),
       const SizedBox(height: 8),

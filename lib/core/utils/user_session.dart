@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'models.dart';
 import 'protocols.dart';
+import '../services/journey_service.dart';
+import '../content/journey_plans.dart';
 
 // ── Check-in record ───────────────────────────────────────────────────────────
 class CheckInRecord {
@@ -93,8 +95,159 @@ class UserSession extends ChangeNotifier {
   // ── Supabase patient link ─────────────────────────────────────────────────
   String? supabasePatientId;
 
+  /// The example-patient code in use (demo only), or ''.
+  String exampleCode = '';
+
   /// Care team phone number set by the hospital at onboarding. Empty if unset.
   String careTeamPhone = '';
+  /// Name of the patient's hospital, set by the hospital at onboarding.
+  String hospitalName = '';
+
+  // ── Surgery journey (mastectomy and reconstruction) ───────────────────────
+  /// 'surgery' when the patient follows the mastectomy and reconstruction
+  /// journey. Empty for the chemotherapy app.
+  String carePath = '';
+  String journeyStage = '';
+  String reconPlan = '';
+
+  /// Step the patient marked as "I am here". -1 means: start from the stage.
+  int journeyStep = -1;
+
+  /// Surgery date, set by the hospital or by the patient.
+  DateTime? surgeryDate;
+
+  /// Decision priorities: id -> 0 not important, 1 somewhat, 2 very.
+  /// Kept on this device only. Never sent to the server.
+  Map<String, int> priorities = {};
+
+  /// Decision-path items the patient has visited (learn, priorities, summary,
+  /// specialists).
+  Set<String> journeyDone = {};
+
+  /// Medication tracking starts once treatment starts. Before that
+  /// (just diagnosed, awaiting a plan) there is nothing to take or track.
+  bool get showsMedications =>
+      treatmentPhase != 'Just diagnosed' &&
+      treatmentPhase != 'Awaiting treatment plan';
+
+  bool get isSurgeryPath => carePath == 'surgery';
+
+  /// True when the extra surgery cards and plan appear inside the existing
+  /// screens: breast cancer, an early phase, and the content switch on.
+  bool get surgeryJourneyActive =>
+      isSurgeryPath &&
+      JourneyContent.visible &&
+      cancerType.startsWith('Breast') &&
+      const [
+        'Just diagnosed',
+        'Awaiting treatment plan',
+        'Post-surgery recovery',
+      ].contains(treatmentPhase);
+
+  static const _kJourneyProfile = 'rehlah_journey_profile';
+
+  String journeyProfileJson() => jsonEncode({
+        'carePath': carePath,
+        'stage': journeyStage,
+        'plan': reconPlan,
+        'step': journeyStep,
+        'surgeryDate': surgeryDate?.toIso8601String().substring(0, 10),
+        'priorities': priorities,
+        'done': journeyDone.toList(),
+      });
+
+  void applyJourneyProfileJson(String raw) {
+    try {
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      String s(String k) => (m[k] as String?) ?? '';
+      if (s('carePath').isNotEmpty) carePath = s('carePath');
+      if (s('stage').isNotEmpty) journeyStage = s('stage');
+      if (s('plan').isNotEmpty) reconPlan = s('plan');
+      journeyStep = (m['step'] as num?)?.toInt() ?? -1;
+      final sd = DateTime.tryParse((m['surgeryDate'] as String?) ?? '');
+      if (sd != null) surgeryDate = sd;
+      priorities = ((m['priorities'] as Map?) ?? {})
+          .map((k, v) => MapEntry(k.toString(), (v as num).toInt()));
+      journeyDone =
+          ((m['done'] as List?) ?? []).map((e) => e.toString()).toSet();
+    } catch (_) {}
+  }
+
+  Future<void> loadJourneyProfile() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_kJourneyProfile);
+      if (raw != null) applyJourneyProfileJson(raw);
+    } catch (_) {}
+  }
+
+  /// Changes the journey profile, saves it on this device, and sends the stage
+  /// and plan (not the priorities) to the server when the patient has an id.
+  void updateJourney({
+    String? carePath,
+    String? stage,
+    String? plan,
+    int? step,
+    Map<String, int>? priorities,
+    DateTime? surgeryDate,
+    bool clearSurgeryDate = false,
+  }) {
+    if (surgeryDate != null) {
+      this.surgeryDate =
+          DateTime(surgeryDate.year, surgeryDate.month, surgeryDate.day);
+    }
+    if (clearSurgeryDate) this.surgeryDate = null;
+    if (carePath != null) this.carePath = carePath;
+    if (stage != null) journeyStage = stage;
+    if (plan != null && plan != reconPlan) {
+      reconPlan = plan;
+      journeyStep = -1; // a new plan starts from its stage
+    }
+    if (step != null) journeyStep = step;
+    if (priorities != null) this.priorities = Map.of(priorities);
+    notifyListeners();
+    _saveJourney();
+  }
+
+  void markJourneyDone(String id) {
+    if (journeyDone.add(id)) {
+      notifyListeners();
+      _saveJourney();
+    }
+  }
+
+  /// Signs out on this device: clears everything saved here and forgets the
+  /// patient. Her data on the server is not touched.
+  Future<void> signOutOnDevice() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.clear();
+    } catch (_) {}
+    supabasePatientId = null;
+    carePath = '';
+    journeyStage = '';
+    reconPlan = '';
+    journeyStep = -1;
+    surgeryDate = null;
+    priorities = {};
+    journeyDone = {};
+    hospitalName = '';
+    careTeamPhone = '';
+    _name = 'Nadia';
+    notifyListeners();
+  }
+
+  Future<void> _saveJourney() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_kJourneyProfile, journeyProfileJson());
+    } catch (_) {}
+    final id = supabasePatientId;
+    if (id != null && journeyStage.isNotEmpty) {
+      await JourneyService.saveProfile(
+          patientId: id, stage: journeyStage, plan: reconPlan);
+    }
+  }
   DateTime? cycleStartDate;
 
   // ── Local persistence keys ─────────────────────────────────────────────────
@@ -242,9 +395,11 @@ class UserSession extends ChangeNotifier {
   ChemoPhase get currentPhase => ProtocolResolver.resolve(
     protocol, dayInCycle, isTaxolPhase: isTaxolPhase);
 
-  bool get isNadirWindow => currentPhase.isNadir;
+  // A surgery-journey patient has no chemotherapy cycle, so no nadir window.
+  bool get isNadirWindow => !surgeryJourneyActive && currentPhase.isNadir;
 
   bool get isNadirApproaching {
+    if (surgeryJourneyActive) return false;
     final nextPhase = ProtocolResolver.resolve(
       protocol, dayInCycle + 2, isTaxolPhase: isTaxolPhase);
     return !currentPhase.isNadir && nextPhase.isNadir;
@@ -328,6 +483,15 @@ class UserSession extends ChangeNotifier {
   }
 
   /// Streak — consecutive days with check-ins
+  /// Check-ins in the last 7 days. Shown instead of a streak: a missed day
+  /// never resets anything.
+  int get checkInsThisWeek => last7Days.where((d) => d.hasData).length;
+
+  /// Still waiting for a treatment plan: show a very short Home.
+  bool get isWaitingForPlan =>
+      treatmentPhase == 'Just diagnosed' ||
+      treatmentPhase == 'Awaiting treatment plan';
+
   int get streak {
     if (_history.isEmpty) return 0;
     int count = 0;
@@ -652,17 +816,48 @@ class UserSession extends ChangeNotifier {
     return List.unmodifiable(sorted);
   }
 
+  /// True when the hospital enrolled this patient (she signed in with an
+  /// invite code). Her lab results then come from the care team and are
+  /// read-only. Patients who set up the app themselves keep their own.
+  bool get isCareTeamLinked => supabasePatientId != null;
+
+  static const _kLocalLabs = 'rehlah_labs_by_patient';
+
   void addLabResult(LabResult result) {
     _labs.removeWhere((l) => l.id == result.id);
     _labs.add(result);
     _saveCount++;
+    _saveLocalLabs();
     notifyListeners();
   }
 
   void removeLabResult(String id) {
     _labs.removeWhere((l) => l.id == id);
     _saveCount++;
+    _saveLocalLabs();
     notifyListeners();
+  }
+
+  /// Results the patient typed in stay on this phone only.
+  Future<void> _saveLocalLabs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final mine = _labs.where((l) => l.byPatient).map((l) => l.toJson()).toList();
+      await prefs.setString(_kLocalLabs, jsonEncode(mine));
+    } catch (_) {}
+  }
+
+  Future<void> loadLocalLabs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_kLocalLabs);
+      if (raw == null) return;
+      for (final j in jsonDecode(raw) as List) {
+        final l = LabResult.fromJson(Map<String, dynamic>.from(j as Map));
+        if (l != null && !_labs.any((x) => x.id == l.id)) _labs.add(l);
+      }
+      notifyListeners();
+    } catch (_) {}
   }
 
   /// Populate labs from Supabase rows (each row has nested `lab_metrics` list).
@@ -694,13 +889,17 @@ class UserSession extends ChangeNotifier {
         date:      date,
         metrics:   metrics,
         aiSummary: row['ai_summary'] as String?,
+        source:    (row['source'] as String?) ?? 'care_team',
       ));
     }
   }
 
-  void initDefaultLabs() {
+  /// Example results exist only for demo patients (`demo: true`). Real
+  /// patients, whether enrolled by a care team or not, never see made-up labs.
+  void initDefaultLabs({bool demo = false}) {
     if (_labsInitialized) return;
     _labsInitialized = true;
+    if (!demo) return;
     _labs.addAll([
       LabResult(
         id: 'cbc-1',

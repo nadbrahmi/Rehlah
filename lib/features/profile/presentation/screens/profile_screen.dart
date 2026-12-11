@@ -52,10 +52,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showPhasePicker() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: RRadius.xl)),
-      builder: (_) => Padding(
+      isScrollControlled: true,
+      builder: (_) => SafeArea(child: SingleChildScrollView(child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         child: Column(mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -66,7 +68,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ...AppConfig.treatmentPhases.map((p) => GestureDetector(
             onTap: () {
               setState(() => _session.treatmentPhase = p.$1);
-              Navigator.pop(context);
+              Navigator.of(context, rootNavigator: true).pop();
             },
             child: Container(
               margin: const EdgeInsets.only(bottom: 7),
@@ -94,7 +96,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           )),
         ]),
-      ),
+      ))),
     );
   }
 
@@ -102,11 +104,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final controller = TextEditingController(text: _session.name);
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       backgroundColor: RColors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: RRadius.xl)),
-      builder: (_) => Padding(
+      builder: (_) => SafeArea(child: SingleChildScrollView(child: Padding(
         padding: EdgeInsets.fromLTRB(20, 16, 20,
             MediaQuery.of(context).viewInsets.bottom + 32),
         child: Column(
@@ -141,7 +144,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onTap: () {
                 final name = controller.text.trim();
                 if (name.isNotEmpty) setState(() => _session.name = name);
-                Navigator.pop(context);
+                Navigator.of(context, rootNavigator: true).pop();
               },
               child: Container(
                 width: double.infinity,
@@ -157,17 +160,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ],
         ),
-      ),
+      ))),
     );
   }
 
   void _showDayPicker() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: RRadius.xl)),
-      builder: (_) => _DayPickerSheet(
+      builder: (_) => SafeArea(child: SingleChildScrollView(child: _DayPickerSheet(
         currentDay: _session.dayInCycle,
         maxDay: _maxDay,
         protocol: _session.protocol,
@@ -176,36 +181,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _session.dayInCycle = day;
             _session.cycleDaySetByUser = true;
           });
-          Navigator.pop(context);
+          Navigator.of(context, rootNavigator: true).pop();
         },
-      ),
+      ))),
     );
   }
 
   void _showCyclePicker() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: RRadius.xl)),
-      builder: (_) => _CyclePickerSheet(
+      builder: (_) => SafeArea(child: SingleChildScrollView(child: _CyclePickerSheet(
         currentCycle: _session.currentCycle,
         maxCycle: _maxCycle,
         onSelected: (cycle) {
           setState(() => _session.currentCycle = cycle);
-          Navigator.pop(context);
+          Navigator.of(context, rootNavigator: true).pop();
         },
-      ),
+      ))),
     );
   }
 
   void _showProtocolPicker() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: RRadius.xl)),
-      builder: (_) => _ProtocolPickerSheet(
+      builder: (_) => SafeArea(child: SingleChildScrollView(child: _ProtocolPickerSheet(
         current: _session.protocol,
         isTaxolPhase: _session.isTaxolPhase,
         onSelected: (protocol, isTaxol) {
@@ -214,9 +223,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _session.isTaxolPhase = isTaxol;
             if (_session.dayInCycle > _maxDay) _session.dayInCycle = 1;
           });
-          Navigator.pop(context);
+          Navigator.of(context, rootNavigator: true).pop();
         },
-      ),
+      ))),
     );
   }
 
@@ -234,10 +243,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showLanguagePicker() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: RRadius.xl)),
-      builder: (_) => Padding(
+      builder: (_) => SafeArea(child: SingleChildScrollView(child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         child: Column(mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -249,7 +260,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               .map((opt) => GestureDetector(
             onTap: () {
               setState(() => _session.language = opt.$1);
-              Navigator.pop(context);
+              Navigator.of(context, rootNavigator: true).pop();
             },
             child: Container(
               margin: const EdgeInsets.only(bottom: 8),
@@ -281,17 +292,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           )),
         ]),
-      ),
+      ))),
     );
   }
 
   void _showMenstrualStatusPicker() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: RRadius.xl)),
-      builder: (_) => Padding(
+      builder: (_) => SafeArea(child: SingleChildScrollView(child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         child: Column(mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -307,7 +320,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ].map((opt) => GestureDetector(
             onTap: () {
               setState(() => _session.menstrualStatus = opt.$1);
-              Navigator.pop(context);
+              Navigator.of(context, rootNavigator: true).pop();
             },
             child: Container(
               margin: const EdgeInsets.only(bottom: 7),
@@ -334,7 +347,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           )),
         ]),
-      ),
+      ))),
     );
   }
 
@@ -342,10 +355,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     int length = _session.cycleLength;
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
       backgroundColor: RColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: RRadius.xl)),
-      builder: (_) => StatefulBuilder(
+      builder: (_) => SafeArea(child: SingleChildScrollView(child: StatefulBuilder(
         builder: (ctx, setS) => Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           child: Column(mainAxisSize: MainAxisSize.min,
@@ -382,7 +397,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             GestureDetector(
               onTap: () {
                 setState(() => _session.cycleLength = length);
-                Navigator.pop(context);
+                Navigator.of(context, rootNavigator: true).pop();
               },
               child: Container(
                 width: double.infinity,
@@ -394,7 +409,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     fontWeight: FontWeight.w600, color: RColors.surface, fontSize: 15))))),
           ]),
         ),
-      ),
+      ))),
     );
   }
 
@@ -443,17 +458,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _sectionHead('Treatment'),
               const SizedBox(height: 8),
               _toolRow(
-                icon: Icons.medication_rounded,
-                iconBg: RColors.sage100,
-                iconFg: RColors.sage700,
-                title: 'Protocol',
-                subtitle: isInChemo
-                    ? '${_session.protocol.name}${_session.isTaxolPhase ? ' · Taxol phase' : ''}'
-                    : _session.treatmentPhase,
+                icon: Icons.flag_outlined,
+                iconBg: RColors.teal100,
+                iconFg: RColors.teal700,
+                title: 'Treatment phase',
+                subtitle: _session.treatmentPhase,
                 trailing: const Icon(Icons.chevron_right_rounded,
                     color: RColors.sand300, size: 20),
-                onTap: isInChemo ? _showProtocolPicker : _showPhasePicker,
+                onTap: _showPhasePicker,
               ),
+              if (isInChemo)
+                _toolRow(
+                  icon: Icons.medication_rounded,
+                  iconBg: RColors.sage100,
+                  iconFg: RColors.sage700,
+                  title: 'Protocol',
+                  subtitle:
+                      '${_session.protocol.name}${_session.isTaxolPhase ? ' · Taxol phase' : ''}',
+                  trailing: const Icon(Icons.chevron_right_rounded,
+                      color: RColors.sand300, size: 20),
+                  onTap: _showProtocolPicker,
+                ),
               if (isInChemo) ...[
                 _toolRow(
                   icon: Icons.loop_rounded,
@@ -1065,6 +1090,12 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                 'Export all records as PDF', RColors.sand100, RColors.sand700),
               _dataRow(Icons.delete_outline_rounded, 'Delete account',
                 'Removes everything permanently', RColors.clay100, RColors.clay700),
+              _dataRow(Icons.logout_rounded, 'Start over on this device',
+                'Signs you out and clears what is saved here',
+                RColors.sand100, RColors.sand700, onTap: () async {
+                  await UserSession().signOutOnDevice();
+                  if (context.mounted) context.go('/welcome');
+                }),
               const SizedBox(height: 24),
             ]),
           )),
@@ -1199,8 +1230,9 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     );
   }
 
-  Widget _dataRow(IconData icon, String title, String sub, Color bg, Color fg) {
-    return Container(
+  Widget _dataRow(IconData icon, String title, String sub, Color bg, Color fg,
+      {VoidCallback? onTap}) {
+    final row = Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
@@ -1227,5 +1259,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
         const Icon(Icons.chevron_right_rounded, color: RColors.sand300, size: 20),
       ]),
     );
+    if (onTap == null) return row;
+    return InkWell(onTap: onTap, borderRadius: RRadius.mdBR, child: row);
   }
 }

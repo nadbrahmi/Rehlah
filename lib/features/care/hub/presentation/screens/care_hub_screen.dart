@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/config/env.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../theme/rehlah_theme.dart';
 import '../../../../../core/utils/user_session.dart';
+import '../../../../../core/content/journey_plans.dart';
 
 class CareHubScreen extends StatefulWidget {
   const CareHubScreen({super.key});
@@ -99,11 +101,14 @@ class _CareHubScreenState extends State<CareHubScreen> {
             padding: const EdgeInsets.only(bottom: 120),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const SizedBox(height: 8),
-              _journeyCard(),
-              const SizedBox(height: 12),
+              if (_session.treatmentPhase == 'In chemotherapy' || _session.isMonitoring) ...[
+                _journeyCard(),
+                const SizedBox(height: 12),
+              ],
               _hero(),
               _sectionHead('Track'),
               const SizedBox(height: 8),
+              if (_session.showsMedications)
               _toolRow(
                 iconBg: RColors.sage100, iconFg: RColors.sage700,
                 icon: Icons.medication_rounded,
@@ -115,7 +120,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
                     : _pill('All done ✓', RColors.sage100, RColors.sage700),
                 onTap: () => context.push('/care/medications'),
               ),
-              _toolRow(
+              if (!Env.betaLean) _toolRow(
                 iconBg: RColors.clay100, iconFg: RColors.clay700,
                 icon: Icons.thermostat_rounded,
                 title: 'Vitals',
@@ -137,6 +142,17 @@ class _CareHubScreenState extends State<CareHubScreen> {
               ),
               _sectionHead('Understand'),
               const SizedBox(height: 8),
+              if (_session.surgeryJourneyActive)
+                _toolRow(
+                  iconBg: RColors.teal100, iconFg: RColors.teal700,
+                  icon: Icons.menu_book_outlined,
+                  title: 'Surgery and reconstruction guide',
+                  subtitle: 'Options, timing and questions to ask',
+                  trailing: const Icon(Icons.chevron_right_rounded,
+                      color: RColors.sand300, size: 20),
+                  onTap: () => context.push('/journey/surgery-guide'),
+                )
+              else if (_session.treatmentPhase == 'In chemotherapy' || _session.isMonitoring)
               _toolRow(
                 iconBg: RColors.teal100, iconFg: RColors.teal700,
                 icon: Icons.info_outline_rounded,
@@ -146,7 +162,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
                     color: RColors.sand300, size: 20),
                 onTap: () => context.push('/my-health/expect'),
               ),
-              if (!_session.isMonitoring)
+              if (!Env.betaLean && _session.treatmentPhase == 'In chemotherapy')
                 _toolRow(
                   iconBg: RColors.sky100, iconFg: RColors.sky500,
                   icon: Icons.calendar_view_month_rounded,
@@ -156,7 +172,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
                       color: RColors.sand300, size: 20),
                   onTap: () => context.push('/care/cycle-tracker'),
                 ),
-              if (_session.isMonitoring)
+              if (!Env.betaLean && _session.isMonitoring)
                 _toolRow(
                   iconBg: RColors.sky100, iconFg: RColors.sky500,
                   icon: Icons.calendar_view_month_rounded,
@@ -166,6 +182,16 @@ class _CareHubScreenState extends State<CareHubScreen> {
                       color: RColors.sand300, size: 20),
                   onTap: () => context.push('/monitoring/cycle-tracker'),
                 ),
+              if (_session.isSurgeryPath && JourneyContent.visible && _session.isMonitoring)
+                _toolRow(
+                  iconBg: RColors.teal100, iconFg: RColors.teal700,
+                  icon: Icons.event_available_rounded,
+                  title: 'Check-ups and scans',
+                  subtitle: 'Set by your care team, after treatment',
+                  trailing: const Icon(Icons.chevron_right_rounded,
+                      color: RColors.sand300, size: 20),
+                  onTap: () => context.push('/journey/follow-up'),
+                ),
               _sectionHead('Records'),
               const SizedBox(height: 8),
               _toolRow(
@@ -174,7 +200,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
                 title: 'Lab results',
                 subtitle: _labSub,
                 trailing: _session.labs.isEmpty
-                    ? _pill('Add first', RColors.sand100, RColors.sand500)
+                    ? _pill(_session.isCareTeamLinked ? 'None yet' : 'Add first', RColors.sand100, RColors.sand500)
                     : _labsInRange
                         ? _pill('In range', RColors.sage100, RColors.sage700)
                         : _pill('Review', RColors.clay100, RColors.clay700),
@@ -190,7 +216,18 @@ class _CareHubScreenState extends State<CareHubScreen> {
                 onTap: () => context.push('/care/appointments'),
               ),
               const SizedBox(height: 16),
-              _aiPrepCard(context),
+              if (_session.surgeryJourneyActive)
+                _toolRow(
+                  iconBg: RColors.teal100, iconFg: RColors.teal700,
+                  icon: Icons.checklist_rounded,
+                  title: 'My summary for my surgeon',
+                  subtitle: 'Your priorities, as questions to ask',
+                  trailing: const Icon(Icons.chevron_right_rounded,
+                      color: RColors.sand300, size: 20),
+                  onTap: () => context.push('/journey/summary'),
+                )
+              else
+                _aiPrepCard(context),
               const SizedBox(height: 24),
             ]),
           )),
@@ -484,7 +521,7 @@ class _CareHubScreenState extends State<CareHubScreen> {
           ),
           const SizedBox(width: 12),
           const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('AI PREP REPORT',
+            Text('PRE-VISIT REPORT',
               style: TextStyle(fontSize: 10.5, letterSpacing: 1.2,
                   fontWeight: FontWeight.w500, color: RColors.teal700)),
             SizedBox(height: 2),

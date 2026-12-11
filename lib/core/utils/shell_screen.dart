@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../config/env.dart';
 import 'package:go_router/go_router.dart';
 import '../widgets/shared_widgets.dart';
 
@@ -31,7 +32,13 @@ class ShellScreen extends StatelessWidget {
           switch (i) {
             case 0: context.go('/'); break;
             case 1: context.go('/care'); break;
-            case 3: context.go('/connect'); break;
+            case 3:
+              if (Env.betaLean) {
+                context.push('/what-to-do-now');
+              } else {
+                context.go('/connect');
+              }
+              break;
             case 4: context.go('/profile'); break;
             case 5: context.push('/checkin'); break;
           }
