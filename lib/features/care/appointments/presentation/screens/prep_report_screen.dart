@@ -883,11 +883,14 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Text(r.patientName,
-                style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: RColors.sand950)),
+            Flexible(
+              child: Text(r.patientName,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: RColors.sand950)),
+            ),
             const SizedBox(width: 8),
             Container(
               padding:
