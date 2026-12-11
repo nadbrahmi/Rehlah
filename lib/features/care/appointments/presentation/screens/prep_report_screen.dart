@@ -1405,15 +1405,13 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
           ),
           if (point.patientWordsUsed) ...[
             const SizedBox(height: 6),
-            const Align(
-              alignment: Alignment.centerRight,
-              child: Text('بكلمات المريضة',
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                      fontSize: 10,
-                      color: RColors.plum500,
-                      fontStyle: FontStyle.italic)),
-            ),
+            _lang(
+                "In the patient's own words",
+                'بكلمات المريضة',
+                const TextStyle(
+                    fontSize: 10,
+                    color: RColors.plum500,
+                    fontStyle: FontStyle.italic)),
           ],
         ],
       ),
