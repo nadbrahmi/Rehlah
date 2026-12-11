@@ -657,9 +657,9 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
           w.add(pw.SizedBox(height: 4));
         }
 
-        // Bilingual note
-        w.add(pw.SizedBox(height: 8));
-        w.add(pw.Container(
+        // The PDF is English only; tell Arabic readers where the Arabic is.
+        if (_ar) w.add(pw.SizedBox(height: 8));
+        if (_ar) w.add(pw.Container(
           padding: const pw.EdgeInsets.all(10),
           decoration: pw.BoxDecoration(
             color: cPlum100,
@@ -667,7 +667,7 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
                 const pw.BorderRadius.all(pw.Radius.circular(4)),
           ),
           child: pw.Text(
-            'Arabic bilingual version available in the Rehlah app.',
+            'This PDF is in English. Open the report in the Rehlah app to read it in Arabic.',
             style: pw.TextStyle(fontSize: 9, color: cPlum),
           ),
         ));
@@ -695,6 +695,18 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
       ],
     );
   }
+
+  // One language only, from the app language setting.
+  bool get _ar => UserSession().language == 'ar';
+
+  Widget _lang(String en, String ar, TextStyle style) => _ar
+      ? SizedBox(
+          width: double.infinity,
+          child: Text(ar,
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right,
+              style: style))
+      : Text(en, style: style);
 
   // ── Build ─────────────────────────────────────────────────────────────────────
 
@@ -895,19 +907,13 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
               style: const TextStyle(
                   fontSize: 12, color: RColors.sand700, height: 1.4)),
           const SizedBox(height: 2),
-          Text(r.phaseEnglish,
-              style: const TextStyle(
+          _lang(
+              r.phaseEnglish,
+              r.phaseArabic.isEmpty ? r.phaseEnglish : r.phaseArabic,
+              const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: RColors.sand900)),
-          const SizedBox(height: 2),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(r.phaseArabic,
-                textDirection: TextDirection.rtl,
-                style: const TextStyle(
-                    fontSize: 11, color: RColors.plum500, height: 1.4)),
-          ),
           const SizedBox(height: 8),
           Container(
             padding:
@@ -981,22 +987,14 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title.toUpperCase(),
-              style: const TextStyle(
+          _lang(
+              title.toUpperCase(),
+              arabicSubtitle,
+              const TextStyle(
                   fontSize: 10,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w600,
                   color: RColors.sand700)),
-          const SizedBox(height: 2),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(arabicSubtitle,
-                textDirection: TextDirection.rtl,
-                style: const TextStyle(
-                    fontSize: 10,
-                    color: RColors.plum500,
-                    height: 1.3)),
-          ),
         ],
       ),
     );
@@ -1016,21 +1014,11 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(english,
-              style: const TextStyle(
+          _lang(english, arabic,
+              const TextStyle(
                   fontSize: 13,
                   color: RColors.sand900,
                   height: 1.6)),
-          const Divider(height: 20, color: RColors.sand200),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(arabic,
-                textDirection: TextDirection.rtl,
-                style: const TextStyle(
-                    fontSize: 13,
-                    color: RColors.sand900,
-                    height: 1.7)),
-          ),
         ],
       ),
     );
@@ -1288,7 +1276,7 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
-            child: Text('${t.symptom} · ${t.symptomArabic}',
+            child: Text(_ar ? t.symptomArabic : t.symptom,
                 style: const TextStyle(
                     fontSize: 12, fontWeight: FontWeight.w600,
                     color: RColors.sand900)),
@@ -1378,19 +1366,9 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
                     color: badgeFg)),
           ),
           const SizedBox(height: 10),
-          Text(point.english,
-              style: const TextStyle(
+          _lang(point.english, point.arabic,
+              const TextStyle(
                   fontSize: 13, color: RColors.sand900, height: 1.6)),
-          const Divider(height: 20, color: RColors.sand200),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(point.arabic,
-                textDirection: TextDirection.rtl,
-                style: const TextStyle(
-                    fontSize: 13,
-                    color: RColors.sand900,
-                    height: 1.7)),
-          ),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
