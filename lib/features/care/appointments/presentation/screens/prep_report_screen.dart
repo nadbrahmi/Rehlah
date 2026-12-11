@@ -697,7 +697,11 @@ class _PrepReportScreenState extends State<PrepReportScreen> {
   }
 
   // One language only, from the app language setting.
-  bool get _ar => UserSession().language == 'ar';
+  // English first: the Arabic report text needs native and advisor review
+  // before patients see it. Flip this to true when it is signed off and the
+  // report follows the app language with no other change.
+  static const bool _arabicReady = false;
+  bool get _ar => _arabicReady && UserSession().language == 'ar';
 
   Widget _lang(String en, String ar, TextStyle style) => _ar
       ? SizedBox(

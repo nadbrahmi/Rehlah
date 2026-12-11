@@ -27,8 +27,9 @@ void main() {
     expect(all.where(_hasArabic), isEmpty);
   });
 
-  testWidgets('Arabic setting shows the Arabic report text', (t) async {
+  testWidgets('Arabic setting still shows English until Arabic is signed off',
+      (t) async {
     final all = await texts(t, 'ar');
-    expect(all.where(_hasArabic), isNotEmpty);
+    expect(all.where(_hasArabic), isEmpty);
   });
 }
