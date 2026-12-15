@@ -41,7 +41,7 @@ void main() {
 
   testWidgets('rating card shows sources line and rating buttons',
       (tester) async {
-    await tester.binding.setSurfaceSize(const Size(420, 1800));
+    await tester.binding.setSurfaceSize(const Size(420, 4000));
     await tester.pumpWidget(
         const MaterialApp(home: CareCardDetailScreen(cardId: 'nausea')));
     await tester.pump(const Duration(milliseconds: 300));
@@ -60,7 +60,7 @@ void main() {
   });
 
   testWidgets('safety card has no rating buttons', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(420, 1800));
+    await tester.binding.setSurfaceSize(const Size(420, 4000));
     await tester.pumpWidget(
         const MaterialApp(home: CareCardDetailScreen(cardId: 'rest-or-ask')));
     await tester.pump(const Duration(milliseconds: 300));
