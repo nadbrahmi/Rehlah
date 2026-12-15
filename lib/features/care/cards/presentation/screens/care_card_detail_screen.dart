@@ -34,9 +34,11 @@ class _CareCardDetailScreenState extends State<CareCardDetailScreen> {
     return Scaffold(
       backgroundColor: RColors.sand50,
       body: SafeArea(
-        child: ListView(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
-          children: [
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Row(children: [
               BackButton(onPressed: () => Navigator.of(context).maybePop()),
               const Spacer(),
@@ -66,7 +68,8 @@ class _CareCardDetailScreenState extends State<CareCardDetailScreen> {
               Text('المحتوى متاح بالإنجليزية حالياً.',
                   style: RText.small.copyWith(color: RColors.sand500)),
             ],
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -341,13 +344,18 @@ class _CareCardDetailScreenState extends State<CareCardDetailScreen> {
             style: RText.body.copyWith(color: RColors.sand700)),
       );
     }
-    return Row(children: [
-      Text('Did this help?', style: RText.body),
-      const Spacer(),
-      _emojiButton('👍', 'This helped', true),
-      const SizedBox(width: 8),
-      _emojiButton('👎', 'Not for me', false),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Did this help?', style: RText.body),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: _emojiButton('👍', 'This helped', true)),
+          const SizedBox(width: 10),
+          Expanded(child: _emojiButton('👎', 'Not for me', false)),
+        ]),
+      ],
+    );
   }
 
   Widget _emojiButton(String emoji, String label, bool value) => Semantics(
@@ -357,13 +365,14 @@ class _CareCardDetailScreenState extends State<CareCardDetailScreen> {
           borderRadius: BorderRadius.circular(99),
           onTap: () => setState(() => _helped = value),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             decoration: BoxDecoration(
               color: RColors.surface,
               borderRadius: BorderRadius.circular(99),
               border: Border.all(color: RColors.sand200),
             ),
             child: Text('$emoji  ${value ? 'Helped' : 'Not for me'}',
+                textAlign: TextAlign.center,
                 style: RText.small.copyWith(fontWeight: FontWeight.w700)),
           ),
         ),

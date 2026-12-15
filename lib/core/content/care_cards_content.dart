@@ -180,7 +180,7 @@ class CareCards {
       accent: CardAccent.sage,
       quick: [
         QuickTip('🚶‍♀️', 'Short walks count'),
-        QuickTip('😌', 'Rest days are part of it'),
+        QuickTip('😌', 'Rest days count too'),
         QuickTip('🩺', 'Unwell? Ask first'),
       ],
       trigger: 'Shown on every cycle day',
