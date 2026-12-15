@@ -17,8 +17,14 @@ void main() {
             isTrue,
             reason: '${c.id} source incomplete');
       }
-      final text = [...c.commonNow, ...c.whatHelps, ...c.callIf, c.title]
-          .join(' ');
+      expect(c.quick.length, 3, reason: c.id);
+      for (final q in c.quick) {
+        expect(q.text.split(' ').length <= 5, isTrue, reason: q.text);
+      }
+      final text = [
+        ...c.commonNow, ...c.whatHelps, ...c.callIf, c.title,
+        ...c.quick.map((q) => q.text),
+      ].join(' ');
       expect(banned.hasMatch(text), isFalse, reason: '${c.id}: $text');
     }
   });
@@ -39,10 +45,16 @@ void main() {
     await tester.pumpWidget(
         const MaterialApp(home: CareCardDetailScreen(cardId: 'nausea')));
     await tester.pump(const Duration(milliseconds: 300));
+    // First view is short: three quick tips and the call strip.
+    expect(find.text('Feeling sick'), findsOneWidget);
+    expect(find.textContaining('Call your care team if'), findsOneWidget);
+    expect(find.textContaining('Based on:'), findsNothing);
+    await tester.tap(find.text('More details'));
+    await tester.pump();
     expect(find.textContaining('Based on:'), findsOneWidget);
-    expect(find.text('This helped'), findsOneWidget);
-    expect(find.text('Not for me'), findsOneWidget);
-    await tester.tap(find.text('This helped'));
+    expect(find.textContaining('Helped'), findsOneWidget);
+    expect(find.textContaining('Not for me'), findsOneWidget);
+    await tester.tap(find.textContaining('Helped'));
     await tester.pump();
     expect(find.textContaining('Thank you'), findsOneWidget);
   });
@@ -52,7 +64,9 @@ void main() {
     await tester.pumpWidget(
         const MaterialApp(home: CareCardDetailScreen(cardId: 'rest-or-ask')));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('This helped'), findsNothing);
+    expect(find.textContaining('Helped'), findsNothing);
+    await tester.tap(find.text('More details'));
+    await tester.pump();
     expect(find.textContaining('not rated or ranked'), findsOneWidget);
   });
 }

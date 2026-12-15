@@ -4,15 +4,28 @@ import 'package:go_router/go_router.dart';
 import '../../../../../core/content/care_cards_content.dart';
 import '../../../../../theme/rehlah_theme.dart';
 
-/// Preview list of tips cards, grouped. Draft example content only.
+/// Colours for each card accent: a soft background and a stronger tone.
+class CardColors {
+  final Color soft;
+  final Color strong;
+  const CardColors(this.soft, this.strong);
+
+  static CardColors of(CardAccent a) {
+    switch (a) {
+      case CardAccent.plum:
+        return const CardColors(RColors.plum100, RColors.plum700);
+      case CardAccent.sky:
+        return const CardColors(RColors.sky100, RColors.sky500);
+      case CardAccent.sage:
+        return const CardColors(RColors.sage100, RColors.sage700);
+    }
+  }
+}
+
+/// Preview of the tips cards: big colourful tiles. Tap one for the details.
+/// Draft example content only.
 class CareCardsScreen extends StatelessWidget {
   const CareCardsScreen({super.key});
-
-  static const _titles = {
-    CareCardGroup.food: 'Food and drink',
-    CareCardGroup.activity: 'Activity',
-    CareCardGroup.sideEffects: 'Side effects',
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -22,85 +35,81 @@ class CareCardsScreen extends StatelessWidget {
         backgroundColor: RColors.sand50,
         elevation: 0,
         foregroundColor: RColors.sand900,
-        title: Text('Tips for how you feel', style: RText.h3),
+        title: Text('How are you feeling?', style: RText.h3),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 16),
+            child: Center(child: _DraftChip()),
+          ),
+        ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
         children: [
-          const _PreviewBanner(),
-          const SizedBox(height: 12),
-          for (final g in CareCardGroup.values)
-            if (CareCards.inGroup(g).isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(2, 12, 0, 8),
-                child: Text(_titles[g]!.toUpperCase(), style: RText.eyebrow),
-              ),
-              for (final c in CareCards.inGroup(g)) _CardRow(card: c),
-            ],
+          for (final c in CareCards.all) _Tile(card: c),
         ],
       ),
     );
   }
 }
 
-class _PreviewBanner extends StatelessWidget {
-  const _PreviewBanner();
+class _DraftChip extends StatelessWidget {
+  const _DraftChip();
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: RColors.saffron500.withValues(alpha: 0.15),
-        borderRadius: RRadius.mdBR,
-      ),
-      child: Text(
-        'Preview of a design idea. These cards are draft examples, not '
-        'reviewed by a dietitian or the clinical advisor, and not for patients.',
-        style: RText.small.copyWith(color: RColors.sand900),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: RColors.saffron500.withValues(alpha: 0.18),
+          borderRadius: BorderRadius.circular(99),
+        ),
+        child: Text('Draft preview',
+            style: RText.small
+                .copyWith(fontWeight: FontWeight.w700, color: RColors.sand900)),
+      );
 }
 
-class _CardRow extends StatelessWidget {
+class _Tile extends StatelessWidget {
   final CareCard card;
-  const _CardRow({required this.card});
+  const _Tile({required this.card});
 
   @override
   Widget build(BuildContext context) {
+    final c = CardColors.of(card.accent);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 14),
       child: InkWell(
-        borderRadius: RRadius.mdBR,
+        borderRadius: BorderRadius.circular(22),
         onTap: () => context.push('/care/cards/${card.id}'),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.fromLTRB(18, 18, 14, 18),
           decoration: BoxDecoration(
-            color: RColors.surface,
-            borderRadius: RRadius.mdBR,
-            border: Border.all(color: RColors.sand200, width: 0.8),
+            color: c.soft,
+            borderRadius: BorderRadius.circular(22),
           ),
           child: Row(children: [
+            Container(
+              width: 64,
+              height: 64,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                  color: Colors.white, shape: BoxShape.circle),
+              child: Text(card.emoji, style: const TextStyle(fontSize: 32)),
+            ),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(card.title,
-                      style: RText.body.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 3),
-                  Text(card.trigger,
-                      style: RText.small.copyWith(color: RColors.sand500)),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${card.sources.length} sources · DRAFT'
-                    '${card.safetyCritical ? ' · advisor signs' : ''}',
-                    style: RText.small.copyWith(color: RColors.sand700),
-                  ),
+                  Text(card.shortTitle,
+                      style: RText.h2.copyWith(color: RColors.sand950)),
+                  const SizedBox(height: 4),
+                  Text(card.quick.map((q) => q.emoji).join('  '),
+                      style: const TextStyle(fontSize: 18)),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: RColors.sand400),
+            Icon(Icons.arrow_forward_rounded, color: c.strong),
           ]),
         ),
       ),

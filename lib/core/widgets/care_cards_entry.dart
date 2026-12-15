@@ -31,9 +31,9 @@ class CareCardsEntry extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Tips for how you feel',
+                  Text('How are you feeling?',
                       style: RText.body.copyWith(fontWeight: FontWeight.w700)),
-                  Text('Food, activity and side effects · draft preview',
+                  Text('🥣  🌿  🚶‍♀️  · draft preview',
                       style: RText.small.copyWith(color: RColors.sand500)),
                 ],
               ),

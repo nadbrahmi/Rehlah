@@ -14,6 +14,15 @@
 
 enum CareCardGroup { food, activity, sideEffects }
 
+enum CardAccent { plum, sky, sage }
+
+/// One glanceable tip: an emoji and a few words.
+class QuickTip {
+  final String emoji;
+  final String text;
+  const QuickTip(this.emoji, this.text);
+}
+
 class CardSource {
   final String publisher;
   final String title;
@@ -31,6 +40,10 @@ class CareCard {
   final String id;
   final CareCardGroup group;
   final String title;
+  final String shortTitle;
+  final String emoji;
+  final CardAccent accent;
+  final List<QuickTip> quick;
   final String trigger;
   final List<String> commonNow;
   final List<String> whatHelps;
@@ -50,6 +63,10 @@ class CareCard {
     required this.id,
     required this.group,
     required this.title,
+    required this.shortTitle,
+    required this.emoji,
+    required this.accent,
+    required this.quick,
     required this.trigger,
     required this.commonNow,
     required this.whatHelps,
@@ -71,6 +88,14 @@ class CareCards {
       id: 'mouth-sores',
       group: CareCardGroup.sideEffects,
       title: 'Mouth sores: eating and drinking',
+      shortTitle: 'Mouth sores',
+      emoji: '🥣',
+      accent: CardAccent.plum,
+      quick: [
+        QuickTip('🥣', 'Soft, mild food'),
+        QuickTip('💧', 'Rinse with water often'),
+        QuickTip('🥤', 'Sip drinks slowly'),
+      ],
       trigger: 'Shown when you report mouth sores',
       commonNow: [
         'Sore spots in the mouth or throat are a common effect of chemotherapy.',
@@ -106,6 +131,14 @@ class CareCards {
       id: 'nausea',
       group: CareCardGroup.sideEffects,
       title: 'Feeling sick: what many people try',
+      shortTitle: 'Feeling sick',
+      emoji: '🌿',
+      accent: CardAccent.sky,
+      quick: [
+        QuickTip('🍽️', 'Small meals, often'),
+        QuickTip('🧊', 'Cool sips all day'),
+        QuickTip('🌬️', 'Fresh air, fewer smells'),
+      ],
       trigger: 'Shown when you report nausea',
       commonNow: [
         'Feeling sick is common for some days after chemotherapy. Some people vomit and many do not.',
@@ -142,6 +175,14 @@ class CareCards {
       id: 'rest-or-ask',
       group: CareCardGroup.activity,
       title: 'Staying active: when to rest and when to ask first',
+      shortTitle: 'Stay active',
+      emoji: '🚶‍♀️',
+      accent: CardAccent.sage,
+      quick: [
+        QuickTip('🚶‍♀️', 'Short walks count'),
+        QuickTip('😌', 'Rest days are part of it'),
+        QuickTip('🩺', 'Unwell? Ask first'),
+      ],
       trigger: 'Shown on every cycle day',
       safetyCritical: true,
       commonNow: [
