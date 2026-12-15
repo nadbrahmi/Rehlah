@@ -20,6 +20,8 @@ import '../../features/care/hub/presentation/screens/chemo_cycle_tracker_screen.
 import '../../features/caregiver/presentation/screens/caregiver_home_screen.dart';
 import '../../features/vitals/presentation/screens/vitals_screen.dart';
 import '../../features/vitals/presentation/screens/vitals_history_screen.dart';
+import '../../features/care/cards/presentation/screens/care_cards_screen.dart';
+import '../../features/care/cards/presentation/screens/care_card_detail_screen.dart';
 import 'shell_screen.dart';
 import 'user_session.dart';
 
@@ -44,6 +46,8 @@ final appRouter = GoRouter(
     GoRoute(path: '/care/labs/history', builder: (c, s) => const LabHistoryScreen()),
     GoRoute(path: '/care/labs/add',     builder: (c, s) => const AddLabScreen()),
     GoRoute(path: '/care/checkin-history', builder: (c, s) => const CheckInHistoryScreen()),
+    GoRoute(path: '/care/cards',        builder: (c, s) => const CareCardsScreen()),
+    GoRoute(path: '/care/cards/:id',    builder: (c, s) => CareCardDetailScreen(cardId: s.pathParameters['id']!)),
     GoRoute(path: '/care/medications',  builder: (c, s) => const MedicationsScreen()),
     GoRoute(path: '/care/appointments',      builder: (c, s) => const AppointmentsScreen()),
     GoRoute(path: '/care/appointments/prep', builder: (c, s) => const PrepReportScreen()),
