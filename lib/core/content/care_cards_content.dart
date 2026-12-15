@@ -482,7 +482,7 @@ class CareCards {
       quick: [
         QuickTip('🍽️', 'Eat something light'),
         QuickTip('💧', 'Sip drinks slowly'),
-        QuickTip('🗣️', 'Tell the nurse how you feel'),
+        QuickTip('🗣️', 'Tell the nurse early'),
       ],
       trigger: 'Shown in the first days after treatment',
       commonNow: [
