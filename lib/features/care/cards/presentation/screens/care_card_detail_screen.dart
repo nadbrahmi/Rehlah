@@ -54,6 +54,8 @@ class _CareCardDetailScreenState extends State<CareCardDetailScreen> {
               ),
             ]),
             _header(card, c),
+            const SizedBox(height: 12),
+            HelpfulSummary(card: card),
             const SizedBox(height: 14),
             for (final q in card.quick) _quickTip(q, c),
             const SizedBox(height: 6),
@@ -218,23 +220,6 @@ class _CareCardDetailScreenState extends State<CareCardDetailScreen> {
         if (!card.safetyCritical && card.exampleTip != null) ...[
           const SizedBox(height: 12),
           _tipBox(card.exampleTip!),
-        ],
-        if (card.safetyCritical) ...[
-          const SizedBox(height: 12),
-          Text(
-            'Safety cards are not rated or ranked. The clinical advisor '
-            'signs this card, and your hospital sets its own limits.',
-            style: RText.small.copyWith(color: RColors.sand700),
-          ),
-        ],
-        if (!card.safetyCritical &&
-            card.exampleTotal >= CareCards.minRatings) ...[
-          const SizedBox(height: 12),
-          Text(
-            '${card.exampleHelped} of ${card.exampleTotal} patients found this '
-            'helpful (example numbers for this preview)',
-            style: RText.small.copyWith(color: RColors.sand500),
-          ),
         ],
       ];
 

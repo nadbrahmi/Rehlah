@@ -182,7 +182,12 @@ class _Tile extends StatelessWidget {
                   Text(card.quick.map((q) => q.emoji).join('  '),
                       style: const TextStyle(fontSize: 18)),
                   const SizedBox(height: 2),
-                  Text('3 quick tips · 30 seconds',
+                  Text(
+                      helpfulPercent(card) != null
+                          ? '👍 ${helpfulPercent(card)}% found this helpful'
+                          : card.safetyCritical
+                              ? '🔒 Safety card'
+                              : '3 quick tips · 30 seconds',
                       style: RText.small.copyWith(color: RColors.sand700)),
                 ],
               ),
@@ -194,4 +199,72 @@ class _Tile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Percent of example ratings that found a card helpful, or null.
+int? helpfulPercent(CareCard c) =>
+    CareCards.showsRatings(c) ? (100 * c.exampleHelped / c.exampleTotal).round() : null;
+
+/// "Found this helpful" summary for one card: patients and survivors.
+/// Example numbers only. Never shown on safety cards.
+class HelpfulSummary extends StatelessWidget {
+  final CareCard card;
+  const HelpfulSummary({super.key, required this.card});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = CardColors.of(card.accent);
+    if (card.safetyCritical) {
+      return _box(
+        c,
+        [
+          Text('🔒  Safety card: not rated or ranked',
+              style: RText.small.copyWith(
+                  fontWeight: FontWeight.w700, color: RColors.sand900)),
+          Text('Your hospital and the clinical advisor sign it.',
+              style: RText.small.copyWith(color: RColors.sand700)),
+        ],
+      );
+    }
+    final pct = helpfulPercent(card);
+    if (pct == null) {
+      return _box(c, [
+        Text('🌱  Too few ratings to show yet',
+            style: RText.small.copyWith(
+                fontWeight: FontWeight.w700, color: RColors.sand900)),
+        Text('Be one of the first to tell us if it helped.',
+            style: RText.small.copyWith(color: RColors.sand700)),
+      ]);
+    }
+    return _box(c, [
+      Text('👍  $pct% of ${card.exampleTotal} people found this helpful',
+          style: RText.body.copyWith(
+              fontWeight: FontWeight.w800, color: RColors.sand950)),
+      if (card.exampleSurvTotal > 0)
+        Text(
+            '🌟  Survivors: ${card.exampleSurvHelped} of ${card.exampleSurvTotal} found it helpful',
+            style: RText.small.copyWith(color: RColors.sand900)),
+      Text('Example numbers for this preview',
+          style: RText.small.copyWith(color: RColors.sand500)),
+    ]);
+  }
+
+  Widget _box(CardColors c, List<Widget> lines) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: c.soft, width: 2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < lines.length; i++) ...[
+              if (i > 0) const SizedBox(height: 2),
+              lines[i],
+            ],
+          ],
+        ),
+      );
 }

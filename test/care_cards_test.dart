@@ -35,6 +35,7 @@ void main() {
     for (final c in CareCards.all) {
       if (c.safetyCritical) {
         expect(c.exampleTotal, 0, reason: c.id);
+        expect(c.exampleSurvTotal, 0, reason: c.id);
         expect(c.exampleTip, isNull, reason: c.id);
       }
     }
@@ -143,5 +144,43 @@ void main() {
     ]) {
       expect(CareCards.byId(id)!.safetyCritical, isTrue, reason: id);
     }
+  });
+
+  test('example rating numbers are consistent', () {
+    for (final c in CareCards.all) {
+      expect(c.exampleHelped <= c.exampleTotal, isTrue, reason: c.id);
+      expect(c.exampleSurvTotal <= c.exampleTotal, isTrue, reason: c.id);
+      expect(c.exampleSurvHelped <= c.exampleSurvTotal, isTrue, reason: c.id);
+      expect(c.exampleSurvHelped <= c.exampleHelped, isTrue, reason: c.id);
+    }
+    // At least one card is under the minimum so the preview shows that state.
+    expect(
+        CareCards.all.any((c) => !c.safetyCritical && !CareCards.showsRatings(c)),
+        isTrue);
+  });
+
+  testWidgets('card shows the patients and survivors helpful line',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 4000));
+    await tester.pumpWidget(
+        const MaterialApp(home: CareCardDetailScreen(cardId: 'nausea')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('found this helpful'), findsOneWidget);
+    expect(find.textContaining('Survivors:'), findsOneWidget);
+    expect(find.textContaining('Example numbers'), findsOneWidget);
+  });
+
+  testWidgets('safety card says it is not rated; thin card says too few',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 4000));
+    await tester.pumpWidget(
+        const MaterialApp(home: CareCardDetailScreen(cardId: 'low-counts')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('Safety card: not rated'), findsOneWidget);
+    expect(find.textContaining('found this helpful'), findsNothing);
+    await tester.pumpWidget(
+        const MaterialApp(home: CareCardDetailScreen(cardId: 'joint-aches')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('Too few ratings'), findsOneWidget);
   });
 }

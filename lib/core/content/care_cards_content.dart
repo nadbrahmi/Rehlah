@@ -59,6 +59,10 @@ class CareCard {
   /// reaches [CareCards.minRatings] and the card is not safety-critical.
   final int exampleHelped;
   final int exampleTotal;
+
+  /// Of the example ratings, how many came from survivors (preview only).
+  final int exampleSurvHelped;
+  final int exampleSurvTotal;
   final SurvivorTip? exampleTip;
 
   const CareCard({
@@ -77,6 +81,8 @@ class CareCard {
     this.safetyCritical = false,
     this.exampleHelped = 0,
     this.exampleTotal = 0,
+    this.exampleSurvHelped = 0,
+    this.exampleSurvTotal = 0,
     this.exampleTip,
   });
 }
@@ -129,9 +135,17 @@ class CareCards {
   /// Placeholder for the advisor: fewest ratings before "X of Y" is shown.
   static const int minRatings = 30;
 
+  /// Whether the preview shows the rating line for this card.
+  static bool showsRatings(CareCard c) =>
+      !c.safetyCritical && c.exampleTotal >= minRatings;
+
   static const List<CareCard> all = [
     CareCard(
       id: 'mouth-sores',
+      exampleHelped: 23,
+      exampleTotal: 32,
+      exampleSurvHelped: 9,
+      exampleSurvTotal: 11,
       group: CareCardGroup.sideEffects,
       title: 'Mouth sores: eating and drinking',
       shortTitle: 'Mouth sores',
@@ -168,13 +182,15 @@ class CareCards {
         CardSource('Deutsche Krebshilfe with Deutsche Krebsgesellschaft',
             'Ernährung bei Krebs (blue guide)', '2023', 'pp. 51 to 52'),
       ],
-      exampleHelped: 23,
-      exampleTotal: 32,
       exampleTip: SurvivorTip(
           'I kept a small bottle of cool water with me and sipped between bites.'),
     ),
     CareCard(
       id: 'nausea',
+      exampleHelped: 27,
+      exampleTotal: 36,
+      exampleSurvHelped: 10,
+      exampleSurvTotal: 12,
       group: CareCardGroup.sideEffects,
       title: 'Feeling sick: what many people try',
       shortTitle: 'Feeling sick',
@@ -212,8 +228,6 @@ class CareCards {
         CardSource('Deutsche Krebshilfe with Deutsche Krebsgesellschaft',
             'Ernährung bei Krebs (blue guide)', '2023', 'pp. 45 to 47'),
       ],
-      exampleHelped: 27,
-      exampleTotal: 36,
       exampleTip: SurvivorTip(
           'A cold glass of lemon water made food smell less strong for me.'),
     ),
@@ -322,6 +336,10 @@ class CareCards {
     ),
     CareCard(
       id: 'joint-aches',
+      exampleHelped: 14,
+      exampleTotal: 22,
+      exampleSurvHelped: 3,
+      exampleSurvTotal: 5,
       group: CareCardGroup.sideEffects,
       title: 'Aches in muscles and joints after treatment',
       shortTitle: 'Aches and pains',
@@ -349,10 +367,13 @@ class CareCards {
         'Aches come with a fever of [hospital threshold] or more, or you feel unwell',
       ],
       sources: [_sMacTc, _sCrukDoce, _sMdAnderson, _sGap],
-      exampleHelped: 0,
     ),
     CareCard(
       id: 'tingling',
+      exampleHelped: 26,
+      exampleTotal: 38,
+      exampleSurvHelped: 11,
+      exampleSurvTotal: 15,
       group: CareCardGroup.sideEffects,
       title: 'Tingling or numbness in hands and feet',
       shortTitle: 'Tingling hands and feet',
@@ -385,6 +406,10 @@ class CareCards {
     ),
     CareCard(
       id: 'swelling',
+      exampleHelped: 17,
+      exampleTotal: 26,
+      exampleSurvHelped: 4,
+      exampleSurvTotal: 6,
       group: CareCardGroup.sideEffects,
       title: 'Swelling and extra fluid',
       shortTitle: 'Swelling and fluid',
@@ -414,6 +439,10 @@ class CareCards {
     ),
     CareCard(
       id: 'hair-loss',
+      exampleHelped: 33,
+      exampleTotal: 41,
+      exampleSurvHelped: 14,
+      exampleSurvTotal: 16,
       group: CareCardGroup.sideEffects,
       title: 'Hair loss: what to expect and what helps',
       shortTitle: 'Hair loss',
@@ -444,6 +473,10 @@ class CareCards {
     ),
     CareCard(
       id: 'eyes-skin',
+      exampleHelped: 19,
+      exampleTotal: 27,
+      exampleSurvHelped: 5,
+      exampleSurvTotal: 7,
       group: CareCardGroup.sideEffects,
       title: 'Eyes, skin and sun',
       shortTitle: 'Eyes, skin and sun',
@@ -474,6 +507,10 @@ class CareCards {
     ),
     CareCard(
       id: 'after-infusion',
+      exampleHelped: 21,
+      exampleTotal: 29,
+      exampleSurvHelped: 6,
+      exampleSurvTotal: 8,
       group: CareCardGroup.sideEffects,
       title: 'The first days after your infusion',
       shortTitle: 'After your infusion',
@@ -509,6 +546,10 @@ class CareCards {
     ),
     CareCard(
       id: 'recovery',
+      exampleHelped: 30,
+      exampleTotal: 39,
+      exampleSurvHelped: 13,
+      exampleSurvTotal: 15,
       group: CareCardGroup.activity,
       title: 'Recovery week: getting your energy back',
       shortTitle: 'Recovery week',
@@ -539,6 +580,10 @@ class CareCards {
     ),
     CareCard(
       id: 'tiredness',
+      exampleHelped: 41,
+      exampleTotal: 54,
+      exampleSurvHelped: 17,
+      exampleSurvTotal: 20,
       group: CareCardGroup.sideEffects,
       title: 'Tiredness: pacing your day',
       shortTitle: 'Tiredness',
@@ -569,6 +614,10 @@ class CareCards {
     ),
     CareCard(
       id: 'eating-basics',
+      exampleHelped: 28,
+      exampleTotal: 37,
+      exampleSurvHelped: 10,
+      exampleSurvTotal: 12,
       group: CareCardGroup.food,
       title: 'Eating during chemotherapy: the basics',
       shortTitle: 'Eating well',
@@ -599,6 +648,10 @@ class CareCards {
     ),
     CareCard(
       id: 'drinking',
+      exampleHelped: 24,
+      exampleTotal: 31,
+      exampleSurvHelped: 8,
+      exampleSurvTotal: 10,
       group: CareCardGroup.food,
       title: 'Drinking enough',
       shortTitle: 'Drinking enough',
@@ -628,6 +681,10 @@ class CareCards {
     ),
     CareCard(
       id: 'taste',
+      exampleHelped: 22,
+      exampleTotal: 33,
+      exampleSurvHelped: 9,
+      exampleSurvTotal: 12,
       group: CareCardGroup.food,
       title: 'Taste changes',
       shortTitle: 'Taste changes',
@@ -688,6 +745,10 @@ class CareCards {
     ),
     CareCard(
       id: 'gentle-activity',
+      exampleHelped: 35,
+      exampleTotal: 44,
+      exampleSurvHelped: 15,
+      exampleSurvTotal: 17,
       group: CareCardGroup.activity,
       title: 'Moving a little during treatment',
       shortTitle: 'Move a little',
@@ -718,6 +779,10 @@ class CareCards {
     ),
     CareCard(
       id: 'follow-up',
+      exampleHelped: 25,
+      exampleTotal: 32,
+      exampleSurvHelped: 12,
+      exampleSurvTotal: 14,
       group: CareCardGroup.activity,
       title: 'After treatment: follow-up and healthy habits',
       shortTitle: 'After treatment',
@@ -748,6 +813,10 @@ class CareCards {
     ),
     CareCard(
       id: 'recurrence-worry',
+      exampleHelped: 29,
+      exampleTotal: 35,
+      exampleSurvHelped: 13,
+      exampleSurvTotal: 15,
       group: CareCardGroup.sideEffects,
       title: 'Worries about the cancer coming back',
       shortTitle: 'Worries about it returning',
