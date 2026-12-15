@@ -123,7 +123,7 @@ const _sAcsNausea = CardSource('American Cancer Society',
     'Getting help for nausea and vomiting (Arabic edition)', '2026',
     'Tips before treatment days and warning signs');
 const _sGap = CardSource('Rehlah source register', 'Known gap in sources',
-    '2026', 'See the register: this card still needs a better source');
+    '2026', 'See the register: this card still needs another source');
 
 class CareCards {
   /// Placeholder for the advisor: fewest ratings before "X of Y" is shown.
@@ -369,7 +369,7 @@ class CareCards {
         'It is often temporary and may ease slowly after treatment. For some people it lasts longer.',
       ],
       whatHelps: [
-        'Dress warmly if cold makes it worse, and check your hands and feet for sore spots.',
+        'Dress warmly if cold brings it on, and check your hands and feet for sore spots.',
         'Take care with nail scissors and sharp tools, and check bath water with a thermometer.',
         'Wear stable shoes and keep floors clear to avoid trips.',
         'Balance exercises may help. Start them with guidance.',
