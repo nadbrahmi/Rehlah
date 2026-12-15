@@ -47,7 +47,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     // First view is short: three quick tips and the call strip.
     expect(find.text('Feeling sick'), findsOneWidget);
-    expect(find.textContaining('Call your care team if'), findsOneWidget);
+    expect(find.textContaining('Tell your care team if'), findsOneWidget);
     expect(find.textContaining('Based on:'), findsNothing);
     await tester.tap(find.text('More details'));
     await tester.pump();

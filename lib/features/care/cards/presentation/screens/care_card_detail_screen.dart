@@ -137,7 +137,7 @@ class _CareCardDetailScreenState extends State<CareCardDetailScreen> {
             const Text('📞', style: TextStyle(fontSize: 22)),
             const SizedBox(width: 8),
             Expanded(
-              child: Text('Call your care team if',
+              child: Text('Tell your care team if',
                   style: RText.body.copyWith(
                       fontWeight: FontWeight.w800, color: RColors.clay700)),
             ),
@@ -183,6 +183,10 @@ class _CareCardDetailScreenState extends State<CareCardDetailScreen> {
             const SizedBox(width: 6),
             Icon(_more ? Icons.expand_less_rounded : Icons.expand_more_rounded,
                 color: c.strong),
+            if (!_more) ...[
+              const SizedBox(width: 10),
+              Text('1 min', style: RText.small.copyWith(color: c.strong)),
+            ],
           ]),
         ),
       );
@@ -191,15 +195,13 @@ class _CareCardDetailScreenState extends State<CareCardDetailScreen> {
 
   List<Widget> _details(CareCard card, CardColors c) => [
         const SizedBox(height: 14),
+        _sectionTitle('💡', 'Why this happens'),
         ...card.commonNow.map((t) => Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(t, style: RText.body),
             )),
-        const SizedBox(height: 6),
-        Text('What many people find helps',
-            style: RText.small
-                .copyWith(fontWeight: FontWeight.w700, color: RColors.sand900)),
-        const SizedBox(height: 6),
+        const SizedBox(height: 10),
+        _sectionTitle('✅', 'What many people find helps'),
         ...card.whatHelps.map((t) => Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Row(
@@ -211,6 +213,7 @@ class _CareCardDetailScreenState extends State<CareCardDetailScreen> {
               ),
             )),
         const SizedBox(height: 10),
+        _sectionTitle('📚', 'Where this comes from'),
         _sourceLine(card),
         if (!card.safetyCritical && card.exampleTip != null) ...[
           const SizedBox(height: 12),
@@ -234,6 +237,19 @@ class _CareCardDetailScreenState extends State<CareCardDetailScreen> {
           ),
         ],
       ];
+
+  Widget _sectionTitle(String emoji, String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(children: [
+          Text(emoji, style: const TextStyle(fontSize: 18)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(text,
+                style: RText.body.copyWith(
+                    fontWeight: FontWeight.w800, color: RColors.sand900)),
+          ),
+        ]),
+      );
 
   Widget _sourceLine(CareCard card) => InkWell(
         borderRadius: RRadius.mdBR,
@@ -340,7 +356,7 @@ class _CareCardDetailScreenState extends State<CareCardDetailScreen> {
   Widget _ratingRow() {
     if (_helped != null) {
       return Center(
-        child: Text('Thank you 💛',
+        child: Text('Thank you 💛 This helps other patients.',
             style: RText.body.copyWith(color: RColors.sand700)),
       );
     }

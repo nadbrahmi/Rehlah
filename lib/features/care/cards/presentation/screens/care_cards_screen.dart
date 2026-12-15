@@ -78,10 +78,15 @@ class _Tile extends StatelessWidget {
     final c = CardColors.of(card.accent);
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: InkWell(
+      child: Semantics(
+        button: true,
+        label: '${card.shortTitle}. ${card.quick.length} quick tips.',
+        excludeSemantics: true,
+        child: InkWell(
         borderRadius: BorderRadius.circular(22),
         onTap: () => context.push('/care/cards/${card.id}'),
         child: Container(
+          constraints: const BoxConstraints(minHeight: 96),
           padding: const EdgeInsets.fromLTRB(18, 18, 14, 18),
           decoration: BoxDecoration(
             color: c.soft,
@@ -106,12 +111,16 @@ class _Tile extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(card.quick.map((q) => q.emoji).join('  '),
                       style: const TextStyle(fontSize: 18)),
+                  const SizedBox(height: 2),
+                  Text('3 quick tips · 30 seconds',
+                      style: RText.small.copyWith(color: RColors.sand700)),
                 ],
               ),
             ),
             Icon(Icons.arrow_forward_rounded, color: c.strong),
           ]),
         ),
+      ),
       ),
     );
   }
