@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rehlah/core/content/care_cards_content.dart';
+import 'package:rehlah/core/utils/protocols.dart';
 import 'package:rehlah/features/care/cards/presentation/screens/care_card_detail_screen.dart';
 
 void main() {
@@ -68,5 +69,79 @@ void main() {
     await tester.tap(find.text('More details'));
     await tester.pump();
     expect(find.textContaining('not rated or ranked'), findsOneWidget);
+  });
+
+  test('card ids are unique and every picked id exists', () {
+    final ids = CareCards.all.map((c) => c.id).toList();
+    expect(ids.toSet().length, ids.length);
+    for (final p in BreastProtocol.values) {
+      for (var day = 1; day <= 28; day++) {
+        for (final taxol in [true, false]) {
+          for (final nadir in [true, false]) {
+            for (final soon in [true, false]) {
+              final picked = CareCards.idsFor(
+                  monitoring: false,
+                  protocol: p,
+                  day: day,
+                  taxolPhase: taxol,
+                  nadir: nadir,
+                  nadirSoon: soon);
+              expect(picked, isNotEmpty);
+              for (final id in picked) {
+                expect(CareCards.byId(id), isNotNull, reason: id);
+              }
+            }
+          }
+        }
+      }
+    }
+    for (final id in CareCards.idsFor(
+        monitoring: true,
+        protocol: BreastProtocol.act,
+        day: 1,
+        taxolPhase: false,
+        nadir: false,
+        nadirSoon: false)) {
+      expect(CareCards.byId(id), isNotNull, reason: id);
+    }
+  });
+
+  test('each test patient scenario starts with the intended card', () {
+    String first(BreastProtocol p, int day,
+            {bool taxol = false, bool nadir = false, bool soon = false}) =>
+        CareCards.idsFor(
+            monitoring: false,
+            protocol: p,
+            day: day,
+            taxolPhase: taxol,
+            nadir: nadir,
+            nadirSoon: soon).first;
+    expect(first(BreastProtocol.act, 5), 'nausea'); // ACT-001
+    expect(first(BreastProtocol.act, 10, nadir: true), 'low-counts'); // ACT-002
+    expect(first(BreastProtocol.act, 4, taxol: true), 'joint-aches'); // ACT-003
+    expect(first(BreastProtocol.tc, 5), 'swelling'); // TC-001
+    expect(first(BreastProtocol.tc, 10, nadir: true), 'low-counts'); // TC-002
+    expect(first(BreastProtocol.cmf, 3), 'after-infusion'); // CMF-001
+    expect(first(BreastProtocol.cmf, 14, nadir: true), 'low-counts'); // CMF-002
+    expect(first(BreastProtocol.act, 18), 'recovery'); // REC-001
+    expect(first(BreastProtocol.act, 7, soon: true), 'low-counts'); // DEMO
+    expect(
+        CareCards.idsFor(
+            monitoring: true,
+            protocol: BreastProtocol.act,
+            day: 1,
+            taxolPhase: false,
+            nadir: false,
+            nadirSoon: false).first,
+        'follow-up'); // MON-001
+  });
+
+  test('infection, food-safety and pregnancy cards are safety-critical', () {
+    for (final id in [
+      'low-counts', 'when-to-call', 'food-safety', 'periods-fertility',
+      'rest-or-ask'
+    ]) {
+      expect(CareCards.byId(id)!.safetyCritical, isTrue, reason: id);
+    }
   });
 }

@@ -62,7 +62,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           SliverToBoxAdapter(child: _buildMedsVitalsRow(context, session)),
           if (isInChemo)
             const SliverToBoxAdapter(child: WhatToExpectCard()),
-          if (isInChemo)
+          if (isInChemo || isMonitoring)
             const SliverToBoxAdapter(child: CareCardsEntry()),
           // Micro-education — hide when more specific card already shows
           if (!session.isNadirWindow &&

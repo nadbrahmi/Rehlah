@@ -33,7 +33,7 @@ class CareCardsEntry extends StatelessWidget {
                 children: [
                   Text('How are you feeling?',
                       style: RText.body.copyWith(fontWeight: FontWeight.w700)),
-                  Text('🥣  🌿  🚶‍♀️  · draft preview',
+                  Text('Tips for your treatment days · draft preview',
                       style: RText.small.copyWith(color: RColors.sand500)),
                 ],
               ),

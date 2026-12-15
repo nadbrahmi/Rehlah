@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../core/content/care_cards_content.dart';
+import '../../../../../core/utils/user_session.dart';
 import '../../../../../theme/rehlah_theme.dart';
 
 /// Colours for each card accent: a soft background and a stronger tone.
@@ -18,6 +19,10 @@ class CardColors {
         return const CardColors(RColors.sky100, RColors.sky500);
       case CardAccent.sage:
         return const CardColors(RColors.sage100, RColors.sage700);
+      case CardAccent.teal:
+        return const CardColors(RColors.teal100, RColors.teal700);
+      case CardAccent.saffron:
+        return const CardColors(RColors.saffron100, RColors.saffron700);
     }
   }
 }
@@ -43,11 +48,76 @@ class CareCardsScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-        children: [
-          for (final c in CareCards.all) _Tile(card: c),
-        ],
+      body: Builder(builder: (context) {
+        final s = UserSession();
+        final ids = CareCards.idsFor(
+          monitoring: s.isMonitoring,
+          protocol: s.protocol,
+          day: s.dayInCycle,
+          taxolPhase: s.isTaxolPhase,
+          nadir: s.isNadirWindow,
+          nadirSoon: s.isNadirApproaching,
+        );
+        final now = [
+          for (final id in ids)
+            if (CareCards.byId(id) != null) CareCards.byId(id)!,
+        ];
+        final rest = CareCards.all.where((c) => !ids.contains(c.id)).toList();
+        final where = s.isMonitoring
+            ? 'After treatment'
+            : '${s.protocol.name.toUpperCase()} · Cycle ${s.currentCycle} · Day ${s.dayInCycle}';
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+          children: [
+            Text('For you now', style: RText.h2),
+            const SizedBox(height: 2),
+            Text(where, style: RText.small.copyWith(color: RColors.sand700)),
+            const SizedBox(height: 12),
+            for (final c in now) _Tile(card: c),
+            const SizedBox(height: 8),
+            Text('More tips', style: RText.h3),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [for (final c in rest) _Chip(card: c)],
+            ),
+          ],
+        );
+      }),
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  final CareCard card;
+  const _Chip({required this.card});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = CardColors.of(card.accent);
+    return Semantics(
+      button: true,
+      label: card.shortTitle,
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(99),
+        onTap: () => context.push('/care/cards/${card.id}'),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: c.soft,
+            borderRadius: BorderRadius.circular(99),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(card.emoji, style: const TextStyle(fontSize: 18)),
+            const SizedBox(width: 8),
+            Text(card.shortTitle,
+                style: RText.small.copyWith(
+                    fontWeight: FontWeight.w700, color: RColors.sand950)),
+          ]),
+        ),
       ),
     );
   }
